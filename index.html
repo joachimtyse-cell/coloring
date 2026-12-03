@@ -1,0 +1,1631 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fargeleggingsverkstedet – Lag egne A4-fargeleggingsark</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================================
+       TEMA-VARIABLER FOR DE 4 ALDERS-/TEMAFANENE
+       ========================================================= */
+    :root,
+    [data-theme="all"] {
+      --font-display: 'Inter', sans-serif;
+      --bg-page: #FFFBF5;
+      --bg-gradient: radial-gradient(circle at 10% 10%, rgba(255, 228, 214, 0.65) 0%, transparent 45%),
+                     radial-gradient(circle at 90% 15%, rgba(224, 231, 255, 0.65) 0%, transparent 45%),
+                     radial-gradient(circle at 50% 90%, rgba(254, 243, 199, 0.55) 0%, transparent 50%),
+                     #FFFBF5;
+      --header-bg: rgba(255, 251, 245, 0.9);
+      --header-border: rgba(254, 215, 170, 0.75);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --card-border: rgba(254, 215, 170, 0.8);
+      --card-shadow: 0 12px 30px -8px rgba(251, 146, 60, 0.14);
+      --text-main: #1E293B;
+      --text-muted: #64748B;
+      --input-bg: #F8FAFC;
+      --input-border: #E2E8F0;
+      --tab-track-bg: #FFF7ED;
+      --tab-active-bg: #FFFFFF;
+      --tab-active-text: #E11D48;
+      --accent-1: #F43F5E;
+      --accent-2: #F97316;
+      --accent-soft: #FFF1F2;
+      --accent-border: #FDA4AF;
+      --accent-text: #BE123C;
+      --chip-bg: #FFF7ED;
+      --chip-border: #FED7AA;
+      --chip-text: #334155;
+      --chip-hover-bg: #FFE4E6;
+      --chip-hover-text: #9F1239;
+      --btn-primary: linear-gradient(135deg, #F43F5E, #F97316);
+      --btn-shadow: 0 10px 22px -6px rgba(244, 63, 94, 0.45);
+      --btn-print: #4F46E5;
+      --btn-print-hover: #4338CA;
+      --paper-bg: #FFFFFF;
+      --privacy-bg: rgba(236, 253, 245, 0.85);
+      --privacy-border: #A7F3D0;
+      --privacy-text: #065F46;
+      --drop-bg: rgba(255, 241, 242, 0.55);
+      --drop-border: #FECDD3;
+    }
+
+    /* SMÅBARN 3–5 — Regnbue & Eventyr-pastell */
+    [data-theme="toddler"] {
+      --font-display: 'Fredoka', 'Inter', sans-serif;
+      --bg-page: #FFF0F7;
+      --bg-gradient: radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.8) 0%, transparent 48%),
+                     radial-gradient(circle at 90% 15%, rgba(186, 230, 253, 0.8) 0%, transparent 48%),
+                     radial-gradient(circle at 50% 85%, rgba(233, 213, 255, 0.8) 0%, transparent 50%),
+                     #FFF0F7;
+      --header-bg: rgba(255, 245, 250, 0.9);
+      --header-border: rgba(249, 168, 212, 0.65);
+      --card-bg: rgba(255, 255, 255, 0.92);
+      --card-border: rgba(244, 114, 182, 0.35);
+      --card-shadow: 0 14px 34px -8px rgba(244, 114, 182, 0.22);
+      --text-main: #4A1D4D;
+      --text-muted: #864C8C;
+      --input-bg: #FFF7FB;
+      --input-border: #FBCFE8;
+      --tab-track-bg: #FCE7F3;
+      --tab-active-bg: #FFFFFF;
+      --tab-active-text: #DB2777;
+      --accent-1: #F472B6;
+      --accent-2: #A855F7;
+      --accent-soft: #FCE7F3;
+      --accent-border: #F472B6;
+      --accent-text: #BE185D;
+      --chip-bg: #FFF5FA;
+      --chip-border: #FBCFE8;
+      --chip-text: #6B21A8;
+      --chip-hover-bg: #E0F2FE;
+      --chip-hover-text: #0369A1;
+      --btn-primary: linear-gradient(135deg, #F472B6, #C084FC, #38BDF8);
+      --btn-shadow: 0 10px 24px -5px rgba(244, 114, 182, 0.5);
+      --btn-print: #A855F7;
+      --btn-print-hover: #9333EA;
+      --paper-bg: #FFFFFF;
+      --privacy-bg: rgba(224, 242, 254, 0.75);
+      --privacy-border: #BAE6FD;
+      --privacy-text: #075985;
+      --drop-bg: rgba(252, 231, 243, 0.55);
+      --drop-border: #F9A8D4;
+    }
+
+    /* BARN 6–9 — Action, Sport & Spill */
+    [data-theme="kids"] {
+      --font-display: 'Inter', sans-serif;
+      --bg-page: #0F172A;
+      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.18) 0%, transparent 45%),
+                     radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.2) 0%, transparent 45%),
+                     radial-gradient(circle at 50% 95%, rgba(132, 204, 22, 0.14) 0%, transparent 50%),
+                     #0F172A;
+      --header-bg: rgba(15, 23, 42, 0.9);
+      --header-border: rgba(51, 65, 85, 0.9);
+      --card-bg: rgba(30, 41, 59, 0.92);
+      --card-border: rgba(71, 85, 105, 0.8);
+      --card-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --input-bg: #0F172A;
+      --input-border: #334155;
+      --tab-track-bg: #0F172A;
+      --tab-active-bg: #1E293B;
+      --tab-active-text: #4ADE80;
+      --accent-1: #22C55E;
+      --accent-2: #0EA5E9;
+      --accent-soft: rgba(34, 197, 94, 0.16);
+      --accent-border: #4ADE80;
+      --accent-text: #86EFAC;
+      --chip-bg: #0F172A;
+      --chip-border: #334155;
+      --chip-text: #E2E8F0;
+      --chip-hover-bg: rgba(34, 197, 94, 0.2);
+      --chip-hover-text: #86EFAC;
+      --btn-primary: linear-gradient(135deg, #22C55E, #0EA5E9);
+      --btn-shadow: 0 10px 24px -5px rgba(34, 197, 94, 0.4);
+      --btn-print: #0EA5E9;
+      --btn-print-hover: #0284C7;
+      --paper-bg: #FFFFFF;
+      --privacy-bg: rgba(15, 23, 42, 0.75);
+      --privacy-border: rgba(34, 197, 94, 0.35);
+      --privacy-text: #86EFAC;
+      --drop-bg: rgba(15, 23, 42, 0.65);
+      --drop-border: #475569;
+    }
+
+    /* UNGDOM / VOKSEN — Kreativt Detalj-studio */
+    [data-theme="teen"] {
+      --font-display: 'Fredoka', 'Inter', sans-serif;
+      --bg-page: #0B090D;
+      --bg-gradient: radial-gradient(circle at 12% 10%, rgba(255, 46, 136, 0.24) 0%, transparent 45%),
+                     radial-gradient(circle at 88% 18%, rgba(255, 92, 168, 0.18) 0%, transparent 45%),
+                     radial-gradient(circle at 50% 95%, rgba(190, 24, 93, 0.2) 0%, transparent 50%),
+                     #0B090D;
+      --header-bg: rgba(11, 9, 13, 0.92);
+      --header-border: rgba(255, 46, 136, 0.28);
+      --card-bg: rgba(22, 17, 26, 0.92);
+      --card-border: rgba(255, 46, 136, 0.3);
+      --card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 24px -8px rgba(255, 46, 136, 0.22);
+      --text-main: #FFFFFF;
+      --text-muted: #D4B8C7;
+      --input-bg: #0F0B12;
+      --input-border: rgba(255, 92, 168, 0.32);
+      --tab-track-bg: #0F0B12;
+      --tab-active-bg: #241729;
+      --tab-active-text: #FF5CA8;
+      --accent-1: #FF2E88;
+      --accent-2: #FF5CA8;
+      --accent-soft: rgba(255, 46, 136, 0.18);
+      --accent-border: #FF5CA8;
+      --accent-text: #FF85C0;
+      --chip-bg: #120D16;
+      --chip-border: rgba(255, 92, 168, 0.32);
+      --chip-text: #FCE7F3;
+      --chip-hover-bg: rgba(255, 46, 136, 0.24);
+      --chip-hover-text: #FFFFFF;
+      --btn-primary: linear-gradient(135deg, #FF2E88, #FF5CA8);
+      --btn-shadow: 0 10px 28px -5px rgba(255, 46, 136, 0.6);
+      --btn-print: #FF2E88;
+      --btn-print-hover: #E11D74;
+      --paper-bg: #FFFFFF;
+      --privacy-bg: rgba(255, 46, 136, 0.12);
+      --privacy-border: rgba(255, 92, 168, 0.35);
+      --privacy-text: #FBCFE8;
+      --drop-bg: rgba(15, 11, 18, 0.75);
+      --drop-border: rgba(255, 92, 168, 0.4);
+    }
+
+    /* =========================================================
+       GRUNNSTILER
+       ========================================================= */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      background-image: var(--bg-gradient);
+      background-attachment: fixed;
+      color: var(--text-main);
+      transition: background-color 0.35s ease, color 0.35s ease;
+    }
+
+    .font-display { font-family: var(--font-display); }
+
+    .themed-header {
+      background-color: var(--header-bg);
+      border-color: var(--header-border);
+    }
+
+    .themed-card {
+      background-color: var(--card-bg);
+      border-color: var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(12px);
+    }
+
+    .themed-text-main { color: var(--text-main); }
+    .themed-text-muted { color: var(--text-muted); }
+
+    .themed-input {
+      background-color: var(--input-bg);
+      border-color: var(--input-border);
+      color: var(--text-main);
+    }
+    .themed-input:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .themed-input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .themed-tab-track {
+      background-color: var(--tab-track-bg);
+      border-color: var(--card-border);
+    }
+
+    .themed-btn-primary {
+      background-image: var(--btn-primary);
+      box-shadow: var(--btn-shadow);
+    }
+
+    .themed-btn-print { background-color: var(--btn-print); }
+    .themed-btn-print:hover { background-color: var(--btn-print-hover); }
+
+    .themed-chip {
+      background-color: var(--chip-bg);
+      border-color: var(--chip-border);
+      color: var(--chip-text);
+    }
+    .themed-chip:hover {
+      background-color: var(--chip-hover-bg);
+      color: var(--chip-hover-text);
+      border-color: var(--accent-border);
+    }
+
+    .themed-privacy {
+      background-color: var(--privacy-bg);
+      border-color: var(--privacy-border);
+      color: var(--privacy-text);
+    }
+
+    .themed-dropzone {
+      background-color: var(--drop-bg);
+      border-color: var(--drop-border);
+    }
+    .themed-dropzone:hover,
+    .drop-active {
+      border-color: var(--accent-1) !important;
+      background-color: var(--accent-soft) !important;
+      transform: scale(1.01);
+    }
+
+    /* Papir-ark (alltid hvitt) */
+    .paper-sheet {
+      background-color: var(--paper-bg);
+      color: #1E293B;
+      box-shadow: 0 14px 38px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
+    }
+
+    /* Skjul scrollbar på temavelger */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Leken blyant-animasjon */
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-8deg) translateY(0px); }
+      50% { transform: rotate(8deg) translateY(-6px); }
+    }
+    .animate-wiggle { animation: wiggle 1.2s ease-in-out infinite; }
+
+    /* Fallback @media print hvis popup-vindu blokkeres */
+    @media print {
+      @page { size: auto; margin: 8mm; }
+      html, body {
+        background: #FFFFFF !important;
+        background-image: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+      }
+      .no-print { display: none !important; }
+      #print-area {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        height: 100% !important;
+        background: #FFFFFF !important;
+      }
+      #print-area img {
+        max-width: 100% !important;
+        max-height: 96vh !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+      }
+    }
+  </style>
+</head>
+<body data-theme="all" class="min-h-screen flex flex-col antialiased">
+
+  <!-- TOPPMENY -->
+  <header class="no-print sticky top-0 z-30 backdrop-blur-md themed-header border-b transition-colors duration-300">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Logo & Dynamisk Tittel -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="brand-icon-wrap" class="w-11 h-11 rounded-2xl themed-btn-primary text-white flex items-center justify-center shrink-0 text-xl transition-all">
+          🎨
+        </div>
+        <div class="min-w-0">
+          <h1 id="brand-title" class="font-display text-lg sm:text-xl font-extrabold tracking-tight themed-text-main leading-tight truncate">
+            Fargeleggingsverkstedet
+          </h1>
+          <p id="brand-subtitle" class="text-xs sm:text-sm themed-text-muted font-medium truncate">
+            Lag egne A4-fargeleggingsark av bilder & ideer
+          </p>
+        </div>
+      </div>
+
+      <!-- Saldo & Kjøp-knapp -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div
+          id="header-credit-badge"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl themed-card border text-xs font-bold themed-text-main"
+          title="Gjenværende fargeleggingsark på aktiv kode"
+        >
+          <span id="credit-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="header-credit-text">Ingen kode aktiv</span>
+        </div>
+
+        <a
+          id="header-buy-btn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="buy-link-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl themed-btn-primary text-white text-xs sm:text-sm font-extrabold hover:brightness-105 transition-all active:scale-95 whitespace-nowrap"
+        >
+          <span>🎟️</span>
+          <span>Kjøp 20 ark – 49 kr</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- ALDERS- OG TEMAFANER -->
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 pt-1">
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="profile-switcher" role="group" aria-label="Velg aldersgruppe og tema">
+        <button type="button" data-profile="all" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
+          <span>🎨</span>
+          <span>Alle</span>
+        </button>
+        <button type="button" data-profile="toddler" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
+          <span>🦄</span>
+          <span>Småbarn 3–5</span>
+        </button>
+        <button type="button" data-profile="kids" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
+          <span>⚡</span>
+          <span>Barn 6–9</span>
+        </button>
+        <button type="button" data-profile="teen" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
+          <span>✨</span>
+          <span>Ungdom / Voksen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOVEDINNHOLD -->
+  <main class="no-print flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- MELDINGSBANNER -->
+    <div id="toast-container" class="hidden rounded-2xl p-4 border shadow-sm transition-all" role="alert">
+      <div class="flex items-start gap-3">
+        <div id="toast-icon" class="shrink-0 mt-0.5"></div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-semibold leading-snug" id="toast-message"></div>
+        </div>
+        <button id="toast-close" type="button" class="text-current opacity-60 hover:opacity-100 p-1 rounded-lg shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- KREDITTKODE-LINJE -->
+    <section class="themed-card rounded-3xl p-4 sm:p-5 border transition-all">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="flex-1 min-w-0">
+          <label for="credit-code-input" class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
+            Kredittkode (engangskode)
+          </label>
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+            <input
+              id="credit-code-input"
+              type="text"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="F.eks. ARK-AB12-CD34"
+              class="flex-1 min-w-[180px] px-4 py-2.5 rounded-2xl border themed-input outline-none text-sm font-mono uppercase tracking-wider transition-all"
+            />
+            <button
+              id="check-code-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-2xl themed-chip border text-xs sm:text-sm font-bold transition-all active:scale-95 whitespace-nowrap"
+            >
+              Aktiver kode
+            </button>
+            <button
+              id="copy-code-btn"
+              type="button"
+              class="hidden px-3 py-2.5 rounded-2xl themed-card border text-xs font-semibold themed-text-muted hover:opacity-80 transition-all"
+              title="Kopier koden din for å ta vare på den"
+            >
+              📋 Kopier
+            </button>
+          </div>
+        </div>
+
+        <!-- Statusboks + Kjøp-lenke -->
+        <div class="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-current/10 shrink-0">
+          <div class="text-left md:text-right">
+            <div class="text-[11px] font-bold uppercase tracking-wider themed-text-muted">Gjenværende ark</div>
+            <div id="credit-count-display" class="font-display text-lg font-extrabold themed-text-main">
+              —
+            </div>
+          </div>
+          <a
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="buy-link-btn sm:hidden inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-2xl themed-btn-primary text-white text-xs font-extrabold hover:brightness-105 transition-all active:scale-95 whitespace-nowrap"
+          >
+            <span>Kjøp 20 ark – 49 kr</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOVEDGRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+
+      <!-- VENSTRE KOLONNE: Kontroller -->
+      <section class="lg:col-span-5 themed-card rounded-3xl p-5 sm:p-6 border space-y-6 transition-all duration-300">
+
+        <!-- Faner: Fra bilde / Fra tekst -->
+        <div class="grid grid-cols-2 p-1.5 themed-tab-track rounded-2xl border" role="tablist">
+          <button
+            id="tab-image"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-bold transition-all"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+            </svg>
+            <span>Fra bilde</span>
+          </button>
+          <button
+            id="tab-text"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-sm font-semibold transition-all"
+          >
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            </svg>
+            <span>Fra tekst / idé</span>
+          </button>
+        </div>
+
+        <!-- FANE 1: FRA BILDE -->
+        <div id="panel-image" class="space-y-4">
+          <div
+            id="drop-zone"
+            class="relative border-2 border-dashed themed-dropzone rounded-2xl p-6 text-center transition-all cursor-pointer group"
+          >
+            <input
+              id="file-input"
+              type="file"
+              accept="image/*"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              aria-label="Last opp bilde"
+            />
+            <div id="upload-placeholder" class="space-y-2.5 pointer-events-none">
+              <div class="w-12 h-12 mx-auto rounded-2xl bg-white/95 text-rose-500 shadow-sm flex items-center justify-center group-hover:scale-105 transition-transform">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                </svg>
+              </div>
+              <div class="text-sm font-bold themed-text-main">
+                Trykk for å velge bilde, eller dra det hit
+              </div>
+              <div class="text-xs themed-text-muted">
+                Eller trykk <kbd class="px-1.5 py-0.5 bg-white/90 border border-slate-200 rounded-md font-mono text-[11px] font-semibold text-slate-700">Ctrl+V</kbd> / <kbd class="px-1.5 py-0.5 bg-white/90 border border-slate-200 rounded-md font-mono text-[11px] font-semibold text-slate-700">Cmd+V</kbd> hvor som helst
+              </div>
+            </div>
+
+            <!-- Forhåndsvisning av opplastet bilde -->
+            <div id="image-preview-wrap" class="hidden relative">
+              <img
+                id="uploaded-preview"
+                src=""
+                alt="Opplastet bilde"
+                class="max-h-56 mx-auto rounded-xl object-contain shadow-sm bg-white"
+              />
+              <button
+                id="remove-image-btn"
+                type="button"
+                class="absolute -top-2 -right-2 z-10 w-8 h-8 rounded-full bg-slate-800/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-md transition-colors"
+                title="Fjern bilde"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+              <p id="image-meta" class="mt-2 text-xs font-medium themed-text-muted"></p>
+            </div>
+          </div>
+
+          <!-- Ekstra ønske -->
+          <div>
+            <label for="image-extra-prompt" class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
+              Ekstra ønske (valgfritt)
+            </label>
+            <input
+              id="image-extra-prompt"
+              type="text"
+              placeholder="F.eks. «fjern bakgrunnen» eller «gjør det ekstra julete»"
+              class="w-full px-4 py-2.5 rounded-2xl border themed-input outline-none text-sm transition-all"
+            />
+          </div>
+
+          <!-- Personvernmerknad -->
+          <div class="flex items-start gap-2.5 p-3 rounded-2xl border themed-privacy text-xs leading-relaxed">
+            <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+            </svg>
+            <span>
+              <strong>Trygt & privat:</strong> Bildet skaleres lokalt i nettleseren din og lagres aldri på serveren vår.
+            </span>
+          </div>
+        </div>
+
+        <!-- FANE 2: FRA TEKST / IDÉ -->
+        <div id="panel-text" class="hidden space-y-4">
+          <div>
+            <label for="text-prompt" class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
+              Hva vil du fargelegge i dag?
+            </label>
+            <textarea
+              id="text-prompt"
+              rows="3"
+              placeholder="Skriv inn hva som helst du har lyst til å fargelegge..."
+              class="w-full px-4 py-3 rounded-2xl border themed-input outline-none text-sm transition-all resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Diskret merknad om originale motiver -->
+          <div class="flex items-start gap-2 px-3.5 py-2.5 rounded-2xl border themed-input text-[11px] themed-text-muted leading-relaxed">
+            <span class="shrink-0 mt-0.5">✨</span>
+            <span>
+              Vi lager originale fargeleggingsark ut fra ideen din. Kjente figurer og konsepter gjøres automatisk om til trygge, originale versjoner inspirert av det du skriver.
+            </span>
+          </div>
+
+          <!-- Dynamiske hurtigforslag per aldersgruppe -->
+          <div>
+            <p id="ideas-heading" class="text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+              Hurtigforslag
+            </p>
+            <div class="flex flex-wrap gap-2" id="idea-chips"></div>
+          </div>
+        </div>
+
+        <hr class="border-current opacity-10" />
+
+        <!-- INNSTILLINGER FOR ARKET -->
+        <div class="space-y-4">
+          <!-- Vanskelighetsgrad -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+              Vanskelighetsgrad
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="difficulty-group">
+              <button type="button" data-value="simple" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                <div class="text-xs font-bold">Enkel</div>
+                <div class="text-[11px] opacity-75">3–5 år</div>
+              </button>
+              <button type="button" data-value="medium" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                <div class="text-xs font-bold">Middels</div>
+                <div class="text-[11px] opacity-75">6–9 år</div>
+              </button>
+              <button type="button" data-value="detailed" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                <div class="text-xs font-bold">Detaljert</div>
+                <div class="text-[11px] opacity-75">10+ / Voksen</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stil -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+              Tegnestil
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="style-group">
+              <button type="button" data-value="classic" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Klassisk
+              </button>
+              <button type="button" data-value="kawaii" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Søt / Kawaii
+              </button>
+              <button type="button" data-value="cartoon" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Tegneserie
+              </button>
+            </div>
+          </div>
+
+          <!-- Format -->
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+              Format / Retning
+            </label>
+            <div class="grid grid-cols-3 gap-2" id="format-group">
+              <button type="button" data-value="3:4" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Stående A4
+              </button>
+              <button type="button" data-value="4:3" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Liggende A4
+              </button>
+              <button type="button" data-value="1:1" class="opt-btn py-2.5 px-2 rounded-2xl border text-xs font-bold text-center transition-all">
+                Kvadratisk
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hovedknapp: Generer -->
+        <button
+          id="generate-btn"
+          type="button"
+          class="w-full py-3.5 px-6 rounded-2xl themed-btn-primary text-white font-extrabold text-base hover:brightness-105 transition-all active:scale-[0.98] flex items-center justify-center gap-2.5 disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+          </svg>
+          <span>Lag fargeleggingsark! (1 ark)</span>
+        </button>
+      </section>
+
+      <!-- HØYRE KOLONNE: Papir-forhåndsvisning & Resultat -->
+      <section class="lg:col-span-7 flex flex-col items-center space-y-4">
+        <div class="w-full paper-sheet rounded-3xl p-4 sm:p-6 min-h-[420px] sm:min-h-[540px] flex flex-col items-center justify-center relative overflow-hidden">
+
+          <!-- Tom tilstand -->
+          <div id="state-empty" class="text-center max-w-sm space-y-4 py-8">
+            <div id="empty-icon" class="w-20 h-20 mx-auto rounded-3xl bg-amber-50 border border-amber-100 flex items-center justify-center text-4xl">
+              🎨
+            </div>
+            <div class="space-y-1.5">
+              <h2 id="empty-title" class="font-display text-lg font-extrabold text-slate-800">Klar for å tegne!</h2>
+              <p class="text-sm text-slate-500 leading-relaxed">
+                Last opp et bilde, lim inn med <span class="font-semibold text-slate-700">Ctrl+V</span>, eller velg en morsom idé til venstre.
+              </p>
+            </div>
+          </div>
+
+          <!-- Laste-tilstand -->
+          <div id="state-loading" class="hidden text-center space-y-5 py-12">
+            <div class="w-20 h-20 mx-auto rounded-3xl bg-rose-50 border border-rose-100 flex items-center justify-center text-4xl animate-wiggle">
+              ✏️
+            </div>
+            <div class="space-y-1.5">
+              <p id="loading-text" class="text-base font-bold text-slate-800">Tegner arket...</p>
+              <p class="text-xs text-slate-500">Dette tar vanligvis 5–15 sekunder</p>
+            </div>
+            <div class="w-48 h-2 mx-auto bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full themed-btn-primary rounded-full animate-pulse w-2/3"></div>
+            </div>
+          </div>
+
+          <!-- Resultat-tilstand -->
+          <div id="state-result" class="hidden w-full flex flex-col items-center">
+            <img
+              id="result-image"
+              src=""
+              alt="Generert fargeleggingsark"
+              class="max-h-[600px] w-auto max-w-full rounded-xl object-contain border border-slate-100"
+            />
+          </div>
+        </div>
+
+        <!-- Diskré visning av generert motivbeskrivelse -->
+        <div id="rewrite-info-wrap" class="hidden w-full">
+          <details class="themed-card rounded-2xl border px-4 py-2.5 text-xs">
+            <summary class="cursor-pointer font-semibold themed-text-muted select-none flex items-center gap-1.5">
+              <span>✨ Vis motivbeskrivelsen som ble tegnet</span>
+            </summary>
+            <p id="rewrite-info-text" class="mt-2 pt-2 border-t border-current/10 themed-text-main leading-relaxed italic"></p>
+          </details>
+        </div>
+
+        <!-- Handlingsknapper for resultat -->
+        <div id="result-actions" class="hidden w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <button
+            id="print-btn"
+            type="button"
+            class="py-3 px-4 rounded-2xl themed-btn-print text-white font-bold text-sm shadow-md transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+            </svg>
+            <span>Skriv ut A4</span>
+          </button>
+
+          <button
+            id="download-btn"
+            type="button"
+            class="py-3 px-4 rounded-2xl themed-card border themed-text-main hover:opacity-90 font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 themed-text-muted" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Last ned PNG</span>
+          </button>
+
+          <button
+            id="regenerate-btn"
+            type="button"
+            class="py-3 px-4 rounded-2xl themed-chip border font-bold text-sm transition-all active:scale-95 flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span>Lag på nytt</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- MINE SISTE ARK (Lokal historikk) -->
+    <section id="history-section" class="hidden pt-6 border-t border-current/10 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-display text-base font-extrabold themed-text-main">Mine siste ark</h3>
+          <p class="text-xs themed-text-muted">Lagres lokalt i din nettleser (opptil 8 siste tegninger)</p>
+        </div>
+        <button
+          id="clear-history-btn"
+          type="button"
+          class="text-xs font-semibold themed-text-muted hover:text-rose-500 px-3 py-1.5 rounded-xl transition-colors"
+        >
+          Tøm historikk
+        </button>
+      </div>
+      <div id="history-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Dedikert utskriftsområde (fallback hvis popup blokkeres) -->
+  <div id="print-area" class="hidden">
+    <img id="print-image" src="" alt="Fargeleggingsark til utskrift" />
+  </div>
+
+  <!-- Footer -->
+  <footer class="no-print text-center py-5 text-xs themed-text-muted opacity-80">
+    Fargeleggingsverkstedet • Laget for kreativ tegnetid 🎨
+  </footer>
+
+  <script>
+    /**
+     * =========================================================
+     * KONFIGURASJON – OPPDATER STRIPE-LENKEN HER NÅR DEN ER KLAR
+     * =========================================================
+     */
+    const WORKER_BASE_URL = 'https://fargelegging-api.joachim-tyse.workers.dev';
+    const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/LIM-INN-DIN-LENKE-HER';
+
+    // --- Lagringsnøkler i nettleseren ---
+    const STORAGE_KEY_CODE = 'coloring_pub_credit_code';
+    const STORAGE_KEY_PROFILE = 'coloring_pub_profile';
+    const STORAGE_KEY_PROMPTS = 'coloring_pub_profile_prompts';
+    const STORAGE_KEY_HISTORY = 'coloring_pub_recent_sheets';
+    const MAX_HISTORY_ITEMS = 8;
+
+    // --- Generiske alders- og temafaner ---
+    const PROFILES = {
+      all: {
+        id: 'all',
+        icon: '🎨',
+        title: 'Fargeleggingsverkstedet',
+        subtitle: 'Lag egne A4-fargeleggingsark av bilder & ideer',
+        emptyTitle: 'Klar for å tegne!',
+        ideasHeading: 'Populære hurtigforslag',
+        defaultDifficulty: 'medium',
+        defaultStyle: 'classic',
+        ideas: [
+          { emoji: '⛄', text: 'Vintermotiv med glad snømann' },
+          { emoji: '🦖', text: 'Dinosaur på skateboard' },
+          { emoji: '🐱', text: 'Søt kattunge med garnnøste' },
+          { emoji: '🚀', text: 'Romskip i verdensrommet' },
+          { emoji: '🦄', text: 'Enhjørning ved et eventyrslott' },
+          { emoji: '⚽', text: 'Fotballspiller som scorer mål' }
+        ]
+      },
+      toddler: {
+        id: 'toddler',
+        icon: '🦄',
+        title: 'Fargeleggingsverkstedet • 3–5 år',
+        subtitle: 'Store, enkle former & tykke streker for de minste ✨',
+        emptyTitle: 'Klar for fargelegging?',
+        ideasHeading: 'Enkle eventyr-ideer (3–5 år)',
+        defaultDifficulty: 'simple',
+        defaultStyle: 'kawaii',
+        ideas: [
+          { emoji: '🌈', text: 'Søt enhjørning på en regnbue' },
+          { emoji: '🐶', text: 'Liten valp med ballonger' },
+          { emoji: '🦋', text: 'Stor sommerfugl med blomster' },
+          { emoji: '🚒', text: 'Brannbil med blid sjåfør' },
+          { emoji: '👑', text: 'Kattunge med liten krone' },
+          { emoji: '🐻', text: 'Bamse som spiser honning' }
+        ]
+      },
+      kids: {
+        id: 'kids',
+        icon: '⚡',
+        title: 'Fargeleggingsverkstedet • 6–9 år',
+        subtitle: 'Sport, action, dyr & kule eventyr ⚡',
+        emptyTitle: 'Klar for et nytt motiv?',
+        ideasHeading: 'Morsomme ideer (6–9 år)',
+        defaultDifficulty: 'medium',
+        defaultStyle: 'cartoon',
+        ideas: [
+          { emoji: '⚽', text: 'Fotballspiller som scorer med brassespark' },
+          { emoji: '🧱', text: 'Blokk-figur som hopper gjennom en hinderløype' },
+          { emoji: '🐉', text: 'Vennlig drage som flyr over fjell' },
+          { emoji: '🧤', text: 'Keeper som redder straffe i krysset' },
+          { emoji: '🏎️', text: 'Racerbil på svingete bane' },
+          { emoji: '🏆', text: 'Stor pokal med lyn og stjerner' }
+        ]
+      },
+      teen: {
+        id: 'teen',
+        icon: '✨',
+        title: 'Fargeleggingsverkstedet • 10+ / Voksen',
+        subtitle: 'Detaljerte illustrasjoner, mote, natur & kreativt studio ✨',
+        emptyTitle: 'Klar for detaljerte streker?',
+        ideasHeading: 'Detaljerte ideer (10+ / Voksen)',
+        defaultDifficulty: 'detailed',
+        defaultStyle: 'kawaii',
+        ideas: [
+          { emoji: '🎤', text: 'Popstjerne på konsertscene med lyskastere' },
+          { emoji: '🧋', text: 'Kawaii boba-te og koselig kafébord' },
+          { emoji: '🌸', text: 'Detaljert japansk hage med kirsebærtrær' },
+          { emoji: '🕶️', text: 'Stilig street-fashion karakter i storby' },
+          { emoji: '🦉', text: 'Detaljert ugle i magisk skog med mønstre' },
+          { emoji: '🐼', text: 'Panda med hodetelefoner og kassetter' }
+        ]
+      }
+    };
+
+    // --- Profil-spesifikke tekstutkast ---
+    function loadProfilePrompts() {
+      const defaults = { all: '', toddler: '', kids: '', teen: '' };
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PROMPTS);
+        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
+      } catch {
+        return defaults;
+      }
+    }
+
+    function saveProfilePrompts(promptsObj) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PROMPTS, JSON.stringify(promptsObj));
+      } catch {}
+    }
+
+    // --- Applikasjonstilstand ---
+    const state = {
+      profile: 'all',
+      profilePrompts: loadProfilePrompts(),
+      creditCode: localStorage.getItem(STORAGE_KEY_CODE) || '',
+      credits: null,
+      activeTab: 'image',
+      difficulty: 'medium',
+      style: 'classic',
+      format: '3:4',
+      uploadedBase64: null,
+      uploadedDataUrl: null,
+      currentResultUrl: null,
+      isGenerating: false
+    };
+
+    // --- DOM-elementer ---
+    const els = {
+      brandIconWrap: document.getElementById('brand-icon-wrap'),
+      brandTitle: document.getElementById('brand-title'),
+      brandSubtitle: document.getElementById('brand-subtitle'),
+      emptyIcon: document.getElementById('empty-icon'),
+      emptyTitle: document.getElementById('empty-title'),
+      ideasHeading: document.getElementById('ideas-heading'),
+      ideaChipsContainer: document.getElementById('idea-chips'),
+      profileBtns: document.querySelectorAll('.profile-btn'),
+      buyBtns: document.querySelectorAll('.buy-link-btn'),
+      creditCodeInput: document.getElementById('credit-code-input'),
+      checkCodeBtn: document.getElementById('check-code-btn'),
+      copyCodeBtn: document.getElementById('copy-code-btn'),
+      creditCountDisplay: document.getElementById('credit-count-display'),
+      headerCreditText: document.getElementById('header-credit-text'),
+      creditStatusDot: document.getElementById('credit-status-dot'),
+      tabImage: document.getElementById('tab-image'),
+      tabText: document.getElementById('tab-text'),
+      panelImage: document.getElementById('panel-image'),
+      panelText: document.getElementById('panel-text'),
+      dropZone: document.getElementById('drop-zone'),
+      fileInput: document.getElementById('file-input'),
+      uploadPlaceholder: document.getElementById('upload-placeholder'),
+      imagePreviewWrap: document.getElementById('image-preview-wrap'),
+      uploadedPreview: document.getElementById('uploaded-preview'),
+      removeImageBtn: document.getElementById('remove-image-btn'),
+      imageMeta: document.getElementById('image-meta'),
+      imageExtraPrompt: document.getElementById('image-extra-prompt'),
+      textPrompt: document.getElementById('text-prompt'),
+      generateBtn: document.getElementById('generate-btn'),
+      stateEmpty: document.getElementById('state-empty'),
+      stateLoading: document.getElementById('state-loading'),
+      stateResult: document.getElementById('state-result'),
+      loadingText: document.getElementById('loading-text'),
+      resultImage: document.getElementById('result-image'),
+      printImage: document.getElementById('print-image'),
+      rewriteInfoWrap: document.getElementById('rewrite-info-wrap'),
+      rewriteInfoText: document.getElementById('rewrite-info-text'),
+      resultActions: document.getElementById('result-actions'),
+      printBtn: document.getElementById('print-btn'),
+      downloadBtn: document.getElementById('download-btn'),
+      regenerateBtn: document.getElementById('regenerate-btn'),
+      historySection: document.getElementById('history-section'),
+      historyGrid: document.getElementById('history-grid'),
+      clearHistoryBtn: document.getElementById('clear-history-btn'),
+      toastContainer: document.getElementById('toast-container'),
+      toastIcon: document.getElementById('toast-icon'),
+      toastMessage: document.getElementById('toast-message'),
+      toastClose: document.getElementById('toast-close')
+    };
+
+    // --- Sett Stripe Payment Link på kjøpsknappene ---
+    els.buyBtns.forEach(btn => {
+      if (STRIPE_PAYMENT_LINK && !STRIPE_PAYMENT_LINK.includes('LIM-INN-DIN-LENKE')) {
+        btn.href = STRIPE_PAYMENT_LINK;
+      } else {
+        btn.href = '#';
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          showToast('Betalingslenken er ikke aktivert ennå. Lim inn din Stripe Payment Link i index.html.', 'info');
+        });
+      }
+    });
+
+    // --- Meldingsbanner ---
+    function showToast(message, type = 'info') {
+      const styles = {
+        error: 'bg-rose-50 border-rose-200 text-rose-900',
+        success: 'bg-emerald-50 border-emerald-200 text-emerald-900',
+        info: 'bg-indigo-50 border-indigo-200 text-indigo-900'
+      };
+      const icons = {
+        error: '<svg class="w-5 h-5 text-rose-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>',
+        success: '<svg class="w-5 h-5 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>',
+        info: '<svg class="w-5 h-5 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/></svg>'
+      };
+
+      els.toastContainer.className = `rounded-2xl p-4 border shadow-sm transition-all ${styles[type] || styles.info}`;
+      els.toastIcon.innerHTML = icons[type] || icons.info;
+      els.toastMessage.textContent = message;
+      els.toastContainer.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      els.toastContainer.classList.add('hidden');
+    }
+
+    els.toastClose.addEventListener('click', hideToast);
+
+    // --- Kredittkode & Saldo ---
+    function updateCreditUI() {
+      if (state.credits === null) {
+        els.creditCountDisplay.textContent = '—';
+        els.headerCreditText.textContent = 'Ingen kode aktiv';
+        els.creditStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        els.copyCodeBtn.classList.add('hidden');
+      } else {
+        const arkTekst = state.credits === 1 ? '1 ark igjen' : `${state.credits} ark igjen`;
+        els.creditCountDisplay.textContent = arkTekst;
+        els.headerCreditText.textContent = arkTekst;
+        els.creditStatusDot.className = state.credits > 0
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-rose-400';
+        els.copyCodeBtn.classList.toggle('hidden', !state.creditCode);
+      }
+    }
+
+    async function verifyCreditCode(rawCode, silent = false) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (!code) {
+        state.creditCode = '';
+        state.credits = null;
+        localStorage.removeItem(STORAGE_KEY_CODE);
+        updateCreditUI();
+        if (!silent) showToast('Skriv inn en kredittkode først, eller kjøp en pakke med 20 ark.', 'info');
+        return false;
+      }
+
+      els.checkCodeBtn.disabled = true;
+      els.checkCodeBtn.textContent = 'Sjekker...';
+
+      try {
+        const res = await fetch(`${WORKER_BASE_URL}/api/credits?code=${encodeURIComponent(code)}`);
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok && data.valid) {
+          state.creditCode = data.code || code;
+          state.credits = Number(data.credits) || 0;
+          els.creditCodeInput.value = state.creditCode;
+          localStorage.setItem(STORAGE_KEY_CODE, state.creditCode);
+          updateCreditUI();
+
+          if (!silent) {
+            showToast(
+              state.credits > 0
+                ? `Koden ${state.creditCode} er aktiv! Du har ${state.credits} ark igjen.`
+                : `Koden ${state.creditCode} har 0 ark igjen. Kjøp en ny pakke for å fortsette.`,
+              state.credits > 0 ? 'success' : 'info'
+            );
+          }
+          return true;
+        } else {
+          state.credits = null;
+          updateCreditUI();
+          if (!silent) showToast(data.error || 'Fant ikke kredittkoden. Sjekk at den er skrevet riktig.', 'error');
+          return false;
+        }
+      } catch {
+        if (!silent) showToast('Klarte ikke å kontakte serveren for å sjekke koden. Prøv igjen.', 'error');
+        return false;
+      } finally {
+        els.checkCodeBtn.disabled = false;
+        els.checkCodeBtn.textContent = 'Aktiver kode';
+      }
+    }
+
+    els.checkCodeBtn.addEventListener('click', () => verifyCreditCode(els.creditCodeInput.value, false));
+    els.creditCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        verifyCreditCode(els.creditCodeInput.value, false);
+      }
+    });
+
+    els.copyCodeBtn.addEventListener('click', async () => {
+      if (!state.creditCode) return;
+      try {
+        await navigator.clipboard.writeText(state.creditCode);
+        showToast(`Koden ${state.creditCode} er kopiert til utklippstavlen!`, 'success');
+      } catch {
+        showToast(`Din kode er: ${state.creditCode}`, 'info');
+      }
+    });
+
+    // --- Hent kode automatisk etter Stripe-betaling (?session_id=...) ---
+    async function checkStripeReturn() {
+      const params = new URLSearchParams(window.location.search);
+      const sessionId = params.get('session_id');
+      if (!sessionId) return;
+
+      showToast('Takk for kjøpet! Henter din nye kredittkode med 20 ark...', 'info');
+
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try {
+          const res = await fetch(`${WORKER_BASE_URL}/api/claim?session_id=${encodeURIComponent(sessionId)}`);
+          const data = await res.json().catch(() => ({}));
+
+          if (res.status === 200 && data.ready && data.code) {
+            state.creditCode = data.code;
+            state.credits = Number(data.credits) || 20;
+            els.creditCodeInput.value = state.creditCode;
+            localStorage.setItem(STORAGE_KEY_CODE, state.creditCode);
+            updateCreditUI();
+
+            // Fjern session_id fra adressefeltet
+            params.delete('session_id');
+            const cleanUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : '');
+            window.history.replaceState({}, '', cleanUrl);
+
+            showToast(
+              `Betaling bekreftet! Din nye kode er ${state.creditCode} (${state.credits} ark). Tips: Trykk «Kopier» for å ta vare på den.`,
+              'success'
+            );
+            return;
+          }
+        } catch {
+          // Prøver igjen
+        }
+        await new Promise((r) => setTimeout(r, 1500));
+      }
+
+      showToast('Betalingen din registreres fortsatt. Last inn siden på nytt om noen sekunder for å hente koden.', 'info');
+    }
+
+    // --- Aldersfane & Tema-styring ---
+    const optionUpdaters = {};
+
+    els.textPrompt.addEventListener('input', () => {
+      state.profilePrompts[state.profile] = els.textPrompt.value;
+      saveProfilePrompts(state.profilePrompts);
+    });
+
+    function applyProfile(profileId, saveToStorage = true) {
+      if (state.profile && els.textPrompt) {
+        state.profilePrompts[state.profile] = els.textPrompt.value;
+        saveProfilePrompts(state.profilePrompts);
+      }
+
+      const profile = PROFILES[profileId] || PROFILES.all;
+      state.profile = profile.id;
+
+      document.body.setAttribute('data-theme', profile.id);
+
+      els.brandIconWrap.textContent = profile.icon;
+      els.brandTitle.textContent = profile.title;
+      els.brandSubtitle.textContent = profile.subtitle;
+      els.emptyIcon.textContent = profile.icon;
+      els.emptyTitle.textContent = profile.emptyTitle;
+      els.ideasHeading.textContent = profile.ideasHeading;
+
+      els.textPrompt.value = state.profilePrompts[profile.id] || '';
+
+      els.profileBtns.forEach(btn => {
+        const isActive = btn.dataset.profile === profile.id;
+        if (isActive) {
+          btn.style.backgroundImage = 'var(--btn-primary)';
+          btn.style.color = '#FFFFFF';
+          btn.style.borderColor = 'transparent';
+          btn.style.boxShadow = 'var(--btn-shadow)';
+        } else {
+          btn.style.backgroundImage = 'none';
+          btn.style.backgroundColor = 'var(--card-bg)';
+          btn.style.color = 'var(--text-main)';
+          btn.style.borderColor = 'var(--card-border)';
+          btn.style.boxShadow = 'none';
+        }
+      });
+
+      els.ideaChipsContainer.innerHTML = '';
+      profile.ideas.forEach(idea => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'themed-chip px-3 py-1.5 rounded-full border text-xs font-semibold transition-all active:scale-95';
+        chip.textContent = `${idea.emoji} ${idea.text}`;
+        chip.addEventListener('click', () => {
+          els.textPrompt.value = idea.text;
+          state.profilePrompts[state.profile] = idea.text;
+          saveProfilePrompts(state.profilePrompts);
+          els.textPrompt.focus();
+        });
+        els.ideaChipsContainer.appendChild(chip);
+      });
+
+      state.difficulty = profile.defaultDifficulty;
+      state.style = profile.defaultStyle;
+      if (optionUpdaters.difficulty) optionUpdaters.difficulty();
+      if (optionUpdaters.style) optionUpdaters.style();
+
+      updateTabStyles();
+
+      if (saveToStorage) {
+        localStorage.setItem(STORAGE_KEY_PROFILE, profile.id);
+      }
+    }
+
+    els.profileBtns.forEach(btn => {
+      btn.addEventListener('click', () => applyProfile(btn.dataset.profile, true));
+    });
+
+    // --- Fane-bytte (Bilde / Tekst) ---
+    function updateTabStyles() {
+      const isImage = state.activeTab === 'image';
+      els.panelImage.classList.toggle('hidden', !isImage);
+      els.panelText.classList.toggle('hidden', isImage);
+      els.tabImage.setAttribute('aria-selected', String(isImage));
+      els.tabText.setAttribute('aria-selected', String(!isImage));
+
+      [els.tabImage, els.tabText].forEach((tabEl, idx) => {
+        const active = (idx === 0 && isImage) || (idx === 1 && !isImage);
+        if (active) {
+          tabEl.style.backgroundColor = 'var(--tab-active-bg)';
+          tabEl.style.color = 'var(--tab-active-text)';
+          tabEl.classList.add('shadow-sm', 'font-bold');
+          tabEl.classList.remove('font-semibold');
+        } else {
+          tabEl.style.backgroundColor = 'transparent';
+          tabEl.style.color = 'var(--text-muted)';
+          tabEl.classList.remove('shadow-sm', 'font-bold');
+          tabEl.classList.add('font-semibold');
+        }
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      updateTabStyles();
+    }
+
+    els.tabImage.addEventListener('click', () => switchTab('image'));
+    els.tabText.addEventListener('click', () => switchTab('text'));
+
+    // --- Valgknapper (Vanskelighetsgrad, Stil, Format) ---
+    function setupOptionGroup(containerId, stateKey) {
+      const container = document.getElementById(containerId);
+      const buttons = container.querySelectorAll('.opt-btn');
+
+      function updateUI() {
+        buttons.forEach(btn => {
+          const isSelected = btn.dataset.value === state[stateKey];
+          if (isSelected) {
+            btn.style.backgroundColor = 'var(--accent-soft)';
+            btn.style.borderColor = 'var(--accent-border)';
+            btn.style.color = 'var(--accent-text)';
+            btn.style.borderWidth = '2px';
+            btn.classList.add('shadow-sm', 'font-bold');
+          } else {
+            btn.style.backgroundColor = 'var(--input-bg)';
+            btn.style.borderColor = 'var(--input-border)';
+            btn.style.color = 'var(--text-main)';
+            btn.style.borderWidth = '1px';
+            btn.classList.remove('shadow-sm');
+          }
+        });
+      }
+
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state[stateKey] = btn.dataset.value;
+          updateUI();
+        });
+      });
+
+      optionUpdaters[stateKey] = updateUI;
+      updateUI();
+    }
+
+    setupOptionGroup('difficulty-group', 'difficulty');
+    setupOptionGroup('style-group', 'style');
+    setupOptionGroup('format-group', 'format');
+
+    // --- Bildehåndtering & lokal nedskalering via Canvas ---
+    function processImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Vennligst velg en gyldig bildefil (JPG, PNG, WebP osv.).', 'error');
+        return;
+      }
+
+      hideToast();
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_DIM = 1024;
+          let { width, height } = img;
+          if (width > MAX_DIM || height > MAX_DIM) {
+            if (width >= height) {
+              height = Math.round((height * MAX_DIM) / width);
+              width = MAX_DIM;
+            } else {
+              width = Math.round((width * MAX_DIM) / height);
+              height = MAX_DIM;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          state.uploadedDataUrl = dataUrl;
+          state.uploadedBase64 = dataUrl.split(',')[1];
+
+          els.uploadedPreview.src = dataUrl;
+          els.uploadPlaceholder.classList.add('hidden');
+          els.imagePreviewWrap.classList.remove('hidden');
+          els.imageMeta.textContent = `Klar til fargelegging (${width} × ${height} px, lokalt optimalisert)`;
+
+          if (state.activeTab !== 'image') {
+            switchTab('image');
+          }
+        };
+        img.onerror = () => showToast('Kunne ikke lese bildet. Prøv en annen bildefil.', 'error');
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearUploadedImage(e) {
+      if (e) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+      state.uploadedBase64 = null;
+      state.uploadedDataUrl = null;
+      els.fileInput.value = '';
+      els.uploadedPreview.src = '';
+      els.imagePreviewWrap.classList.add('hidden');
+      els.uploadPlaceholder.classList.remove('hidden');
+    }
+
+    els.fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) processImageFile(e.target.files[0]);
+    });
+    els.removeImageBtn.addEventListener('click', clearUploadedImage);
+
+    // Dra-og-slipp
+    ['dragenter', 'dragover'].forEach(evtName => {
+      els.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropZone.classList.add('drop-active');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evtName => {
+      els.dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        els.dropZone.classList.remove('drop-active');
+      });
+    });
+    els.dropZone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer?.files;
+      if (files && files[0]) processImageFile(files[0]);
+    });
+
+    // Global Ctrl+V / Cmd+V
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            processImageFile(file);
+            showToast('Bilde limt inn fra utklippstavlen!', 'success');
+          }
+          break;
+        }
+      }
+    });
+
+    // --- Visningstilstander ---
+    function setViewState(view, statusText = 'Tegner arket...') {
+      els.stateEmpty.classList.toggle('hidden', view !== 'empty');
+      els.stateLoading.classList.toggle('hidden', view !== 'loading');
+      els.stateResult.classList.toggle('hidden', view !== 'result');
+      els.resultActions.classList.toggle('hidden', view !== 'result');
+
+      if (view !== 'result') {
+        els.rewriteInfoWrap.classList.add('hidden');
+      }
+      if (view === 'loading') {
+        els.loadingText.textContent = statusText;
+      }
+    }
+
+    // --- Hovedfunksjon for generering via Cloudflare Worker ---
+    async function generateColoringPage() {
+      if (state.isGenerating) return;
+      hideToast();
+
+      const typedCode = els.creditCodeInput.value.trim().toUpperCase().replace(/\s+/g, '');
+      const activeCode = typedCode || state.creditCode;
+
+      if (!activeCode) {
+        showToast('Skriv inn kredittkoden din øverst først, eller kjøp 20 ark for 49 kr.', 'error');
+        els.creditCodeInput.focus();
+        return;
+      }
+      if (state.activeTab === 'image' && !state.uploadedBase64) {
+        showToast('Last opp eller lim inn (Ctrl+V) et bilde først!', 'error');
+        return;
+      }
+      if (state.activeTab === 'text' && !els.textPrompt.value.trim()) {
+        showToast('Skriv inn en idé eller velg et av hurtigforslagene først!', 'error');
+        els.textPrompt.focus();
+        return;
+      }
+
+      state.isGenerating = true;
+      els.generateBtn.disabled = true;
+      setViewState('loading', state.activeTab === 'text' ? 'Gjør klar ideen og tegner arket...' : 'Tegner arket fra bildet ditt...');
+
+      try {
+        const res = await fetch(`${WORKER_BASE_URL}/api/generate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code: activeCode,
+            mode: state.activeTab,
+            textPrompt: els.textPrompt.value.trim(),
+            extraPrompt: els.imageExtraPrompt.value.trim(),
+            imageBase64: state.activeTab === 'image' ? state.uploadedBase64 : null,
+            difficulty: state.difficulty,
+            style: state.style,
+            format: state.format
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (typeof data.remainingCredits === 'number') {
+          state.creditCode = activeCode;
+          state.credits = data.remainingCredits;
+          localStorage.setItem(STORAGE_KEY_CODE, activeCode);
+          updateCreditUI();
+        }
+
+        if (!res.ok || !data.imageDataUrl) {
+          showToast(data.error || 'Kunne ikke lage fargeleggingsarket. Prøv igjen.', 'error');
+          setViewState(state.currentResultUrl ? 'result' : 'empty');
+          return;
+        }
+
+        displayResult(data.imageDataUrl, data.rewrittenPrompt || null);
+        saveToHistory(data.imageDataUrl, data.rewrittenPrompt || null);
+
+      } catch {
+        showToast('Klarte ikke å kontakte serveren. Sjekk internettforbindelsen din og prøv igjen.', 'error');
+        setViewState(state.currentResultUrl ? 'result' : 'empty');
+      } finally {
+        state.isGenerating = false;
+        els.generateBtn.disabled = false;
+      }
+    }
+
+    function displayResult(dataUrl, rewrittenPrompt = null) {
+      state.currentResultUrl = dataUrl;
+      els.resultImage.src = dataUrl;
+      els.printImage.src = dataUrl;
+      setViewState('result');
+
+      if (rewrittenPrompt) {
+        els.rewriteInfoText.textContent = rewrittenPrompt;
+        els.rewriteInfoWrap.classList.remove('hidden');
+      } else {
+        els.rewriteInfoWrap.classList.add('hidden');
+      }
+    }
+
+    els.generateBtn.addEventListener('click', generateColoringPage);
+    els.regenerateBtn.addEventListener('click', generateColoringPage);
+
+    // --- A4-UTSKRIFT ---
+    els.printBtn.addEventListener('click', () => {
+      if (!state.currentResultUrl) return;
+
+      const orientation = state.format === '4:3' ? 'landscape' : 'portrait';
+      const printWin = window.open('', '_blank', 'width=900,height=1000');
+
+      if (printWin) {
+        printWin.document.open();
+        printWin.document.write(`
+          <!DOCTYPE html>
+          <html lang="no">
+          <head>
+            <meta charset="UTF-8" />
+            <title>Skriv ut fargeleggingsark (A4)</title>
+            <style>
+              @page { size: A4 ${orientation}; margin: 8mm; }
+              html, body {
+                margin: 0; padding: 0; width: 100%; height: 100%;
+                background: #FFFFFF; display: flex; align-items: center; justify-content: center;
+              }
+              img {
+                max-width: 100%; max-height: 98vh; width: auto; height: auto;
+                object-fit: contain; display: block;
+              }
+            </style>
+          </head>
+          <body>
+            <img id="sheet" src="${state.currentResultUrl}" alt="Fargeleggingsark" />
+            <script>
+              const img = document.getElementById('sheet');
+              function triggerPrint() {
+                window.focus();
+                setTimeout(() => { window.print(); }, 150);
+              }
+              if (img.complete) triggerPrint();
+              else img.onload = triggerPrint;
+            <\/script>
+          </body>
+          </html>
+        `);
+        printWin.document.close();
+      } else {
+        els.printImage.src = state.currentResultUrl;
+        showToast('Nettleseren blokkerte utskriftsvinduet. Tillat popups eller bruk «Last ned PNG».', 'info');
+        window.print();
+      }
+    });
+
+    // --- Nedlasting som PNG ---
+    els.downloadBtn.addEventListener('click', () => {
+      if (!state.currentResultUrl) return;
+      const link = document.createElement('a');
+      const timestamp = new Date().toISOString().slice(0, 10);
+      link.href = state.currentResultUrl;
+      link.download = `fargeleggingsark-${state.profile}-${timestamp}.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    // --- Lokal historikk ---
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveToHistory(dataUrl, rewrittenPrompt = null) {
+      const history = loadHistory();
+      const label = state.activeTab === 'image'
+        ? (els.imageExtraPrompt.value.trim() || 'Fra eget bilde')
+        : els.textPrompt.value.trim();
+
+      const newItem = {
+        id: Date.now(),
+        label: label.slice(0, 40),
+        rewrittenPrompt,
+        dataUrl
+      };
+
+      let updated = [newItem, ...history.filter(item => item.dataUrl !== dataUrl)].slice(0, MAX_HISTORY_ITEMS);
+
+      while (updated.length > 0) {
+        try {
+          localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(updated));
+          break;
+        } catch {
+          updated.pop();
+        }
+      }
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = loadHistory();
+      if (!history.length) {
+        els.historySection.classList.add('hidden');
+        return;
+      }
+
+      els.historySection.classList.remove('hidden');
+      els.historyGrid.innerHTML = '';
+
+      history.forEach(item => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'group themed-card rounded-2xl p-2.5 border hover:scale-[1.02] transition-all text-left flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="aspect-[3/4] w-full rounded-xl bg-white overflow-hidden flex items-center justify-center border border-slate-100">
+            <img src="${item.dataUrl}" alt="${item.label}" class="w-full h-full object-contain group-hover:scale-105 transition-transform" />
+          </div>
+          <span class="text-xs font-semibold themed-text-main truncate w-full px-0.5">${item.label}</span>
+        `;
+        card.addEventListener('click', () => {
+          displayResult(item.dataUrl, item.rewrittenPrompt || null);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        els.historyGrid.appendChild(card);
+      });
+    }
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      renderHistory();
+      showToast('Historikken er tømt.', 'info');
+    });
+
+    // --- Initialisering ---
+    const savedProfile = localStorage.getItem(STORAGE_KEY_PROFILE) || 'all';
+    applyProfile(savedProfile, false);
+    renderHistory();
+    updateCreditUI();
+
+    if (new URLSearchParams(window.location.search).has('session_id')) {
+      checkStripeReturn();
+    } else if (state.creditCode) {
+      els.creditCodeInput.value = state.creditCode;
+      verifyCreditCode(state.creditCode, true);
+    }
+  </script>
+</body>
+</html>
