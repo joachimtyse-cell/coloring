@@ -1045,10 +1045,13 @@
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
   let barrierMask = new Uint8Array(W * H);
   let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap;
+  let saveTimer = null;
   let state = {
     isOpen: false,
     isDemo: false,
     currentDemoId: 'snomann',
+    currentStorageKey: null,
+    hasHistoryEntry: false,
     tool: 'fill', // 'fill' | 'brush' | 'eraser'
     color: PALETTE[0].hex,
     brushPx: BRUSH_SIZES[1].px,
@@ -1058,6 +1061,75 @@
     undoStack: [],
     onCreateOwn: null
   };
+
+  // --- Lokal autolagring i IndexedDB (uhell-sikring) ---
+  const DB_NAME = 'fargeark_drafts_v1';
+  const STORE_NAME = 'drafts';
+
+  function openDraftDb() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) {
+          req.result.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  function hashImageKey(str) {
+    let h = 2166136261;
+    const len = str.length;
+    const step = Math.max(1, Math.floor(len / 400));
+    for (let i = 0; i < len; i += step) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return 'custom:' + len + ':' + (h >>> 0).toString(36);
+  }
+
+  async function saveDraftNow() {
+    if (!state.currentStorageKey || !paintCanvas) return;
+    const key = state.currentStorageKey;
+    try {
+      const dataUrl = paintCanvas.toDataURL('image/png');
+      const db = await openDraftDb();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put({ dataUrl, updatedAt: Date.now() }, key);
+    } catch (_) {
+      // Ignorer stille i privat modus / hvis lagring er blokkert
+    }
+  }
+
+  function scheduleDraftSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveDraftNow, 400);
+  }
+
+  async function restoreDraft(key) {
+    try {
+      const db = await openDraftDb();
+      const record = await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      });
+      if (!record || !record.dataUrl || state.currentStorageKey !== key) return;
+
+      const img = new Image();
+      img.onload = () => {
+        if (state.currentStorageKey !== key) return;
+        paintCtx.drawImage(img, 0, 0, W, H);
+      };
+      img.src = record.dataUrl;
+    } catch (_) {
+      // Ignorer stille
+    }
+  }
 
   function hexToRgb(hex) {
     const clean = hex.replace('#', '');
@@ -1229,12 +1301,14 @@
     const prev = state.undoStack.pop();
     paintCtx.putImageData(prev, 0, 0);
     updateUndoBtn();
+    scheduleDraftSave();
   }
 
   function clearPaint() {
     pushUndo(); // Gjør "Tøm" mulig å angre!
     paintCtx.fillStyle = '#ffffff';
     paintCtx.fillRect(0, 0, W, H);
+    scheduleDraftSave();
   }
 
   function updateUndoBtn() {
@@ -1257,6 +1331,7 @@
     if (state.tool === 'fill') {
       pushUndo();
       floodFill(x, y, state.color);
+      scheduleDraftSave();
       return;
     }
 
@@ -1297,6 +1372,7 @@
     try {
       paintCanvas.releasePointerCapture(e.pointerId);
     } catch (_) {}
+    scheduleDraftSave();
   }
 
    // =========================================================================
@@ -1476,6 +1552,8 @@
     demo.draw(lineCtx);
     buildBarrierMask(0, 175);
     resetPaintLayer();
+    state.currentStorageKey = 'demo:' + demo.id;
+    restoreDraft(state.currentStorageKey);
   }
 
   function loadCustomImage(imageSrc, title) {
@@ -1523,6 +1601,8 @@
         // Ignorer hvis bildet er fra fremmed domene uten CORS
       }
     buildBarrierMask(2, 220);
+    state.currentStorageKey = hashImageKey(imageSrc);
+    restoreDraft(state.currentStorageKey);
     };
     img.src = imageSrc;
   }
@@ -1598,17 +1678,35 @@
     state.isOpen = true;
     overlay.classList.add('is-open');
     document.body.style.overflow = 'hidden';
+
+    if (!state.hasHistoryEntry) {
+      history.pushState({ fargeleggerOpen: true }, '');
+      state.hasHistoryEntry = true;
+    }
   }
 
-  function close() {
-    if (!overlay) return;
+  function close(fromPopState = false) {
+    if (!overlay || !state.isOpen) return;
+
+    // Lagre umiddelbart hvis det ligger en ventende endring
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      saveDraftNow();
+    }
+
     state.isOpen = false;
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
-    if (window.location.hash === '#fargelegg') {
-      history.replaceState(null, '', window.location.pathname + window.location.search);
+
+    if (fromPopState) {
+      state.hasHistoryEntry = false;
+    } else if (state.hasHistoryEntry) {
+      state.hasHistoryEntry = false;
+      history.back();
     }
   }
+
 
   function handleUpsell() {
     close();
@@ -1663,12 +1761,20 @@
       el.appendChild(card);
     });
   }
-
+  
   function checkHash() {
     if (window.location.hash === '#fargelegg') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
       window.Fargelegger.openDemo('snomann');
     }
   }
+
+  window.addEventListener('popstate', () => {
+    if (state.isOpen) {
+      close(true);
+    }
+  });
+
 
   window.Fargelegger = {
     open(imageSrc, options = {}) {
