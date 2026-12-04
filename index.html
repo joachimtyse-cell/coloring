@@ -2203,5 +2203,14 @@
       verifyCreditCode(state.creditCode, true);
     }
   </script>
+  <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.warn('Service worker kunne ikke registreres:', err);
+      });
+    });
+  }
+</script>
 </body>
 </html>
