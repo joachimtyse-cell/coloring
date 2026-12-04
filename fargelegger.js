@@ -1,0 +1,1654 @@
+/**
+ * Fargelegger for fargeark.no
+ * Frittstående fullskjerm-fargelegging med:
+ * - To-lags multiply (svarte streker holder seg alltid skarpe)
+ * - Hurtig scanline-bøttefyll med 1px kant-blødning mot mørke streker (ingen hvite glipper)
+ * - 4 innebygde gratis-motiver (0 kr i API-kostnad)
+ * - Diskret upsell-knapp ("Lag eget ark") i demomodus
+ * - Diskret "fargeark.no"-signatur nederst ved lagring og utskrift
+ * - Støtte for direkte lenke: https://fargeark.no/#fargelegg
+ */
+(function () {
+  'use strict';
+
+  const W = 840;
+  const H = 1188; // Eksakt A4-format (1 : 1.414)
+  const MAX_UNDO = 18;
+
+  const PALETTE = [
+    { name: 'Rød', hex: '#ef4444' },
+    { name: 'Oransje', hex: '#f97316' },
+    { name: 'Gul', hex: '#facc15' },
+    { name: 'Lime', hex: '#84cc16' },
+    { name: 'Grønn', hex: '#22c55e' },
+    { name: 'Turkis', hex: '#14b8a6' },
+    { name: 'Lyseblå', hex: '#38bdf8' },
+    { name: 'Blå', hex: '#3b82f6' },
+    { name: 'Lilla', hex: '#a855f7' },
+    { name: 'Rosa', hex: '#f472b6' },
+    { name: 'Magenta', hex: '#ec4899' },
+    { name: 'Fersken', hex: '#fdba74' },
+    { name: 'Brun', hex: '#92400e' },
+    { name: 'Grå', hex: '#94a3b8' },
+    { name: 'Svart', hex: '#1e293b' },
+    { name: 'Hvit', hex: '#ffffff' }
+  ];
+
+  const BRUSH_SIZES = [
+    { id: 'sm', label: 'Liten', px: 10, dot: 8 },
+    { id: 'md', label: 'Medium', px: 24, dot: 14 },
+    { id: 'lg', label: 'Stor', px: 44, dot: 20 }
+  ];
+
+  // =========================================================================
+  // 1. INNEBYGDE GRATIS-MOTIVER (rene, lukkede strektegninger for bøttefyll)
+  // =========================================================================
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function fillStroke(ctx, fill = '#ffffff') {
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    ctx.stroke();
+  }
+
+  function setupLineStyle(ctx, width = 7) {
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }
+
+  function drawFrame(ctx) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    setupLineStyle(ctx, 8);
+    roundRect(ctx, 32, 32, W - 64, H - 76, 26);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    ctx.stroke();
+  }
+
+  function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+    ctx.beginPath();
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.moveTo(cx, cy - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+    fillStroke(ctx);
+  }
+
+  function drawCloud(ctx, cx, cy, s = 1) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(-62, 24);
+    ctx.bezierCurveTo(-92, 24, -95, -18, -62, -20);
+    ctx.bezierCurveTo(-58, -56, -8, -62, 8, -32);
+    ctx.bezierCurveTo(30, -56, 74, -38, 66, -12);
+    ctx.bezierCurveTo(96, -8, 94, 24, 62, 24);
+    ctx.closePath();
+    fillStroke(ctx);
+    ctx.restore();
+  }
+
+  function drawHeart(ctx, cx, cy, s = 1) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, 28);
+    ctx.bezierCurveTo(-48, -2, -46, -42, -18, -42);
+    ctx.bezierCurveTo(-4, -42, 0, -28, 0, -22);
+    ctx.bezierCurveTo(0, -28, 4, -42, 18, -42);
+    ctx.bezierCurveTo(46, -42, 48, -2, 0, 28);
+    ctx.closePath();
+    fillStroke(ctx);
+    ctx.restore();
+  }
+
+  // Motiv 1: Snømann i vinterland
+  function drawSnowman(ctx) {
+    drawFrame(ctx);
+    ctx.save();
+    roundRect(ctx, 36, 36, W - 72, H - 84, 22);
+    ctx.clip();
+
+    setupLineStyle(ctx, 7);
+
+    // Bakgrunnsbakker
+    ctx.beginPath();
+    ctx.moveTo(20, 885);
+    ctx.quadraticCurveTo(230, 815, 440, 865);
+    ctx.quadraticCurveTo(640, 910, 820, 845);
+    ctx.lineTo(820, 1160);
+    ctx.lineTo(20, 1160);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Skyer og stjerner
+    drawCloud(ctx, 165, 155, 0.95);
+    drawCloud(ctx, 660, 175, 0.85);
+    drawStar(ctx, 355, 130, 5, 28, 13);
+    drawStar(ctx, 515, 115, 5, 22, 10);
+    drawStar(ctx, 135, 310, 5, 20, 9);
+
+    // Juletre til høyre
+    roundRect(ctx, 650, 800, 44, 115, 8);
+    fillStroke(ctx);
+
+    const layers = [
+      { y: 820, w: 120, h: 125 },
+      { y: 730, w: 100, h: 115 },
+      { y: 645, w: 78, h: 105 }
+    ];
+    layers.forEach((l) => {
+      ctx.beginPath();
+      ctx.moveTo(672, l.y - l.h);
+      ctx.lineTo(672 + l.w, l.y);
+      ctx.lineTo(672 - l.w, l.y);
+      ctx.closePath();
+      fillStroke(ctx);
+    });
+    drawStar(ctx, 672, 525, 5, 34, 15);
+
+    // Julekuler på treet
+    [[645, 775], [705, 760], [675, 690], [642, 665], [698, 615]].forEach(([x, y]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, 14, 0, Math.PI * 2);
+      fillStroke(ctx);
+    });
+
+    // Gavepakke til venstre
+    roundRect(ctx, 90, 855, 132, 122, 12);
+    fillStroke(ctx);
+    roundRect(ctx, 82, 830, 148, 34, 10);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(144, 830, 24, 147);
+    fillStroke(ctx);
+    // Sløyfe
+    ctx.beginPath();
+    ctx.ellipse(130, 814, 24, 14, -0.35, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.ellipse(182, 814, 24, 14, 0.35, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.arc(156, 824, 11, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Snømann - armer med votter
+    // Venstre arm
+    ctx.beginPath();
+    ctx.moveTo(295, 595);
+    ctx.lineTo(185, 535);
+    ctx.lineTo(195, 515);
+    ctx.lineTo(305, 575);
+    ctx.closePath();
+    fillStroke(ctx);
+    // Venstre vott
+    ctx.beginPath();
+    ctx.ellipse(175, 515, 32, 24, -0.5, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.ellipse(196, 495, 12, 16, 0.3, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Høyre arm
+    ctx.beginPath();
+    ctx.moveTo(495, 595);
+    ctx.lineTo(595, 535);
+    ctx.lineTo(585, 515);
+    ctx.lineTo(485, 575);
+    ctx.closePath();
+    fillStroke(ctx);
+    // Høyre vott
+    ctx.beginPath();
+    ctx.ellipse(605, 515, 32, 24, 0.5, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.ellipse(584, 495, 12, 16, -0.3, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Snømann-kropp (3 kuler)
+    ctx.beginPath();
+    ctx.arc(395, 835, 152, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    ctx.beginPath();
+    ctx.arc(395, 610, 112, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Knapper
+    [575, 625, 675].forEach((y) => {
+      ctx.beginPath();
+      ctx.arc(395, y, 14, 0, Math.PI * 2);
+      fillStroke(ctx);
+    });
+
+    // Hode
+    ctx.beginPath();
+    ctx.arc(395, 425, 84, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Skjerf
+    roundRect(ctx, 435, 488, 42, 125, 16);
+    fillStroke(ctx);
+    roundRect(ctx, 312, 482, 166, 38, 18);
+    fillStroke(ctx);
+
+    // Ansikt
+    ctx.beginPath();
+    ctx.arc(365, 405, 10, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+    ctx.beginPath();
+    ctx.arc(425, 405, 10, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+
+    // Gulrotnese
+    ctx.beginPath();
+    ctx.moveTo(395, 418);
+    ctx.lineTo(485, 434);
+    ctx.lineTo(395, 446);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Smil
+    [[-34, 456], [-18, 466], [0, 470], [18, 466], [34, 456]].forEach(([dx, y]) => {
+      ctx.beginPath();
+      ctx.arc(395 + dx, y, 5.5, 0, Math.PI * 2);
+      fillStroke(ctx, '#111827');
+    });
+
+    // Flosshatt
+    roundRect(ctx, 290, 336, 210, 26, 13);
+    fillStroke(ctx);
+    roundRect(ctx, 328, 206, 134, 132, 16);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(328, 298, 134, 38);
+    fillStroke(ctx);
+
+    ctx.restore();
+    // Tegn ytre ramme på nytt øverst
+    setupLineStyle(ctx, 8);
+    roundRect(ctx, 32, 32, W - 64, H - 76, 26);
+    ctx.stroke();
+  }
+
+  // Motiv 2: Magisk enhjørning
+  function drawUnicorn(ctx) {
+    drawFrame(ctx);
+    ctx.save();
+    roundRect(ctx, 36, 36, W - 72, H - 84, 22);
+    ctx.clip();
+
+    setupLineStyle(ctx, 7);
+
+    // Regnbue (5 tydelige bånd)
+    const radii = [360, 322, 284, 246, 208, 170];
+    for (let i = 0; i < radii.length - 1; i++) {
+      ctx.beginPath();
+      ctx.arc(420, 790, radii[i], Math.PI, 0, false);
+      ctx.arc(420, 790, radii[i + 1], 0, Math.PI, true);
+      ctx.closePath();
+      fillStroke(ctx);
+    }
+
+    // Skyer ved enden av regnbuen
+    drawCloud(ctx, 135, 790, 1.15);
+    drawCloud(ctx, 705, 790, 1.15);
+
+    // Gressbakke
+    ctx.beginPath();
+    ctx.moveTo(20, 965);
+    ctx.quadraticCurveTo(420, 910, 820, 965);
+    ctx.lineTo(820, 1160);
+    ctx.lineTo(20, 1160);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Stjerner og hjerter på himmelen
+    drawStar(ctx, 145, 165, 5, 36, 16);
+    drawStar(ctx, 695, 160, 5, 34, 15);
+    drawStar(ctx, 255, 295, 5, 22, 10);
+    drawHeart(ctx, 605, 290, 0.9);
+    drawHeart(ctx, 155, 370, 0.7);
+
+    // Hale (3 fargelag)
+    ctx.beginPath();
+    ctx.moveTo(275, 715);
+    ctx.bezierCurveTo(165, 675, 135, 795, 195, 865);
+    ctx.bezierCurveTo(230, 820, 245, 780, 290, 760);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    ctx.beginPath();
+    ctx.moveTo(270, 735);
+    ctx.bezierCurveTo(205, 735, 185, 825, 235, 875);
+    ctx.bezierCurveTo(265, 845, 275, 795, 298, 770);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Bakre bein
+    roundRect(ctx, 330, 810, 44, 155, 18);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(330, 922, 44, 42);
+    fillStroke(ctx);
+
+    roundRect(ctx, 510, 810, 44, 155, 18);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(510, 922, 44, 42);
+    fillStroke(ctx);
+
+    // Fremre bein
+    roundRect(ctx, 275, 815, 48, 165, 20);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(275, 935, 48, 45);
+    fillStroke(ctx);
+
+    roundRect(ctx, 465, 815, 48, 165, 20);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.rect(465, 935, 48, 45);
+    fillStroke(ctx);
+
+    // Kropp + hals
+    ctx.beginPath();
+    ctx.ellipse(395, 755, 145, 92, 0, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Liten stjerne på hoften (cutie mark)
+    drawStar(ctx, 325, 745, 5, 28, 13);
+
+    // Hals
+    ctx.beginPath();
+    ctx.moveTo(455, 710);
+    ctx.quadraticCurveTo(465, 595, 485, 525);
+    ctx.lineTo(565, 550);
+    ctx.quadraticCurveTo(555, 650, 525, 745);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Man (3 lokker langs halsen)
+    [
+      [472, 540, 405, 545, 412, 602, 468, 598],
+      [464, 598, 392, 610, 404, 665, 458, 658],
+      [458, 658, 402, 675, 418, 725, 464, 712]
+    ].forEach(([x1, y1, cx1, cy1, cx2, cy2, x2, y2]) => {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.bezierCurveTo(cx1, cy1, cx2, cy2, x2, y2);
+      ctx.closePath();
+      fillStroke(ctx);
+    });
+
+    // Horn med striper
+    ctx.beginPath();
+    ctx.moveTo(572, 455);
+    ctx.lineTo(652, 315);
+    ctx.lineTo(618, 476);
+    ctx.closePath();
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.moveTo(590, 424);
+    ctx.lineTo(632, 442);
+    ctx.moveTo(612, 386);
+    ctx.lineTo(641, 398);
+    ctx.stroke();
+
+    // Øre
+    ctx.beginPath();
+    ctx.moveTo(505, 472);
+    ctx.quadraticCurveTo(492, 395, 542, 418);
+    ctx.quadraticCurveTo(552, 450, 545, 474);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Hode
+    ctx.beginPath();
+    ctx.ellipse(575, 520, 96, 72, 0.16, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Mule
+    ctx.beginPath();
+    ctx.ellipse(642, 545, 42, 40, 0.1, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Pannelugg
+    ctx.beginPath();
+    ctx.moveTo(548, 454);
+    ctx.bezierCurveTo(518, 445, 498, 495, 535, 515);
+    ctx.bezierCurveTo(562, 498, 575, 478, 595, 462);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Øye, nesebor og smil
+    ctx.beginPath();
+    ctx.arc(578, 505, 16, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+    ctx.beginPath();
+    ctx.arc(583, 500, 5.5, 0, Math.PI * 2);
+    fillStroke(ctx, '#ffffff');
+
+    ctx.beginPath();
+    ctx.arc(654, 535, 5, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+
+    ctx.beginPath();
+    ctx.arc(638, 558, 18, 0.2, 2.2);
+    ctx.stroke();
+
+    // Blomster på bakken
+    [[165, 1045], [665, 1030]].forEach(([fx, fy]) => {
+      for (let a = 0; a < 5; a++) {
+        const ang = (a * Math.PI * 2) / 5;
+        ctx.beginPath();
+        ctx.arc(fx + Math.cos(ang) * 20, fy + Math.sin(ang) * 20, 14, 0, Math.PI * 2);
+        fillStroke(ctx);
+      }
+      ctx.beginPath();
+      ctx.arc(fx, fy, 13, 0, Math.PI * 2);
+      fillStroke(ctx);
+    });
+
+    ctx.restore();
+    setupLineStyle(ctx, 8);
+    roundRect(ctx, 32, 32, W - 64, H - 76, 26);
+    ctx.stroke();
+  }
+
+  // Motiv 3: Glad dinosaur
+  function drawDinosaur(ctx) {
+    drawFrame(ctx);
+    ctx.save();
+    roundRect(ctx, 36, 36, W - 72, H - 84, 22);
+    ctx.clip();
+
+    setupLineStyle(ctx, 7);
+
+    // Sol i øvre venstre hjørne
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      ctx.beginPath();
+      ctx.moveTo(155 + Math.cos(a - 0.16) * 68, 165 + Math.sin(a - 0.16) * 68);
+      ctx.lineTo(155 + Math.cos(a) * 105, 165 + Math.sin(a) * 105);
+      ctx.lineTo(155 + Math.cos(a + 0.16) * 68, 165 + Math.sin(a + 0.16) * 68);
+      ctx.closePath();
+      fillStroke(ctx);
+    }
+    ctx.beginPath();
+    ctx.arc(155, 165, 62, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Skyer
+    drawCloud(ctx, 410, 145, 0.9);
+    drawCloud(ctx, 680, 185, 0.8);
+
+    // Vulkan til høyre
+    ctx.beginPath();
+    ctx.moveTo(565, 920);
+    ctx.lineTo(660, 560);
+    ctx.lineTo(725, 560);
+    ctx.lineTo(820, 920);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Lavakant på vulkanen
+    ctx.beginPath();
+    ctx.moveTo(660, 560);
+    ctx.lineTo(725, 560);
+    ctx.lineTo(745, 635);
+    ctx.quadraticCurveTo(722, 665, 706, 625);
+    ctx.quadraticCurveTo(690, 675, 672, 625);
+    ctx.quadraticCurveTo(655, 650, 642, 630);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Røykskyer over vulkanen
+    drawCloud(ctx, 695, 480, 0.65);
+    drawCloud(ctx, 730, 385, 0.5);
+
+    // Bakke
+    ctx.beginPath();
+    ctx.moveTo(20, 925);
+    ctx.quadraticCurveTo(420, 880, 820, 930);
+    ctx.lineTo(820, 1160);
+    ctx.lineTo(20, 1160);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Busk til venstre
+    drawCloud(ctx, 135, 915, 1.15);
+
+    // Dinosaur - bakre bein
+    roundRect(ctx, 305, 810, 62, 150, 22);
+    fillStroke(ctx);
+    roundRect(ctx, 455, 810, 62, 150, 22);
+    fillStroke(ctx);
+
+    // Dinosaur - hale, kropp og hals som én myk, lukket silhuett
+    ctx.beginPath();
+    ctx.moveTo(105, 845);
+    ctx.quadraticCurveTo(185, 845, 225, 765);
+    ctx.bezierCurveTo(255, 650, 415, 635, 465, 675);
+    ctx.bezierCurveTo(490, 575, 485, 465, 505, 395);
+    ctx.bezierCurveTo(525, 330, 645, 330, 652, 412);
+    ctx.bezierCurveTo(656, 468, 590, 495, 558, 482);
+    ctx.bezierCurveTo(548, 575, 555, 695, 535, 785);
+    ctx.bezierCurveTo(515, 865, 325, 875, 250, 855);
+    ctx.quadraticCurveTo(155, 885, 105, 845);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Fremre bein + tær
+    roundRect(ctx, 255, 815, 66, 165, 24);
+    fillStroke(ctx);
+    roundRect(ctx, 418, 815, 66, 165, 24);
+    fillStroke(ctx);
+
+    [275, 298, 438, 461].forEach((tx) => {
+      ctx.beginPath();
+      ctx.arc(tx, 976, 11, Math.PI, 0);
+      ctx.closePath();
+      fillStroke(ctx);
+    });
+
+    // Fargeprikker på ryggen
+    [[310, 725, 28], [385, 705, 34], [442, 748, 22], [250, 780, 18], [520, 560, 16]].forEach(([x, y, r]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      fillStroke(ctx);
+    });
+
+    // Ansikt
+    ctx.beginPath();
+    ctx.arc(576, 395, 15, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+    ctx.beginPath();
+    ctx.arc(581, 390, 5, 0, Math.PI * 2);
+    fillStroke(ctx, '#ffffff');
+
+    ctx.beginPath();
+    ctx.arc(625, 405, 5, 0, Math.PI * 2);
+    fillStroke(ctx, '#111827');
+
+    ctx.beginPath();
+    ctx.arc(602, 424, 32, 0.25, 2.15);
+    ctx.stroke();
+
+    // Dinosaur-egg på bakken
+    ctx.beginPath();
+    ctx.ellipse(665, 1015, 48, 62, 0.12, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.arc(655, 995, 12, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.arc(685, 1025, 15, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    ctx.restore();
+    setupLineStyle(ctx, 8);
+    roundRect(ctx, 32, 32, W - 64, H - 76, 26);
+    ctx.stroke();
+  }
+
+  // Motiv 4: Romrakett
+  function drawRocket(ctx) {
+    drawFrame(ctx);
+    ctx.save();
+    roundRect(ctx, 36, 36, W - 72, H - 84, 22);
+    ctx.clip();
+
+    setupLineStyle(ctx, 7);
+
+    // Planeter og stjerner i rommet
+    // Saturn øverst til venstre
+    ctx.beginPath();
+    ctx.arc(170, 245, 62, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.ellipse(170, 250, 118, 28, -0.32, 0, Math.PI * 2);
+    ctx.stroke();
+    // Tegn øvre halvdel av planeten over ringen for 3D-effekt
+    ctx.beginPath();
+    ctx.arc(170, 245, 62, Math.PI * 0.92, Math.PI * 2.02);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Måne med kratere øverst til høyre
+    ctx.beginPath();
+    ctx.arc(675, 220, 74, 0, Math.PI * 2);
+    fillStroke(ctx);
+    [[650, 198, 17], [705, 232, 13], [662, 256, 11]].forEach(([x, y, r]) => {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      fillStroke(ctx);
+    });
+
+    // Liten planet nede til venstre
+    ctx.beginPath();
+    ctx.arc(155, 935, 54, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.moveTo(105, 920);
+    ctx.quadraticCurveTo(155, 945, 207, 920);
+    ctx.stroke();
+
+    // Planetkant nede til høyre
+    ctx.beginPath();
+    ctx.arc(735, 1020, 115, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    // Stjerner
+    drawStar(ctx, 685, 520, 5, 34, 15);
+    drawStar(ctx, 145, 545, 5, 30, 13);
+    drawStar(ctx, 220, 725, 5, 22, 10);
+    drawStar(ctx, 645, 755, 5, 24, 11);
+    drawStar(ctx, 310, 135, 5, 24, 11);
+    drawStar(ctx, 545, 125, 5, 20, 9);
+
+    // Ytre flamme
+    ctx.beginPath();
+    ctx.moveTo(355, 790);
+    ctx.bezierCurveTo(325, 900, 365, 995, 420, 1045);
+    ctx.bezierCurveTo(475, 995, 515, 900, 485, 790);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Indre flamme
+    ctx.beginPath();
+    ctx.moveTo(382, 790);
+    ctx.bezierCurveTo(368, 865, 392, 930, 420, 965);
+    ctx.bezierCurveTo(448, 930, 472, 865, 458, 790);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Rakett-dyse
+    ctx.beginPath();
+    ctx.moveTo(360, 745);
+    ctx.lineTo(480, 745);
+    ctx.lineTo(500, 798);
+    ctx.lineTo(340, 798);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Venstre og høyre finne
+    ctx.beginPath();
+    ctx.moveTo(318, 585);
+    ctx.quadraticCurveTo(215, 650, 215, 785);
+    ctx.lineTo(315, 735);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    ctx.beginPath();
+    ctx.moveTo(522, 585);
+    ctx.quadraticCurveTo(625, 650, 625, 785);
+    ctx.lineTo(525, 735);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Rakettkropp
+    ctx.beginPath();
+    ctx.moveTo(420, 190);
+    ctx.bezierCurveTo(535, 290, 558, 520, 510, 750);
+    ctx.lineTo(330, 750);
+    ctx.bezierCurveTo(282, 520, 305, 290, 420, 190);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Nese-skillelinje og bunnbånd
+    ctx.beginPath();
+    ctx.moveTo(342, 342);
+    ctx.quadraticCurveTo(420, 365, 498, 342);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(321, 682);
+    ctx.quadraticCurveTo(420, 700, 519, 682);
+    ctx.stroke();
+
+    // Midtfinne
+    ctx.beginPath();
+    ctx.moveTo(420, 615);
+    ctx.quadraticCurveTo(445, 710, 420, 785);
+    ctx.quadraticCurveTo(395, 710, 420, 615);
+    ctx.closePath();
+    fillStroke(ctx);
+
+    // Koøye (vindu)
+    ctx.beginPath();
+    ctx.arc(420, 495, 76, 0, Math.PI * 2);
+    fillStroke(ctx);
+    ctx.beginPath();
+    ctx.arc(420, 495, 52, 0, Math.PI * 2);
+    fillStroke(ctx);
+
+    ctx.restore();
+    setupLineStyle(ctx, 8);
+    roundRect(ctx, 32, 32, W - 64, H - 76, 26);
+    ctx.stroke();
+  }
+
+  const DEMOS = [
+    { id: 'snomann', title: 'Snømann', tag: 'Vinter', draw: drawSnowman },
+    { id: 'enhjorning', title: 'Enhjørning', tag: 'Magi', draw: drawUnicorn },
+    { id: 'dinosaur', title: 'Dinosaur', tag: 'Eventyr', draw: drawDinosaur },
+    { id: 'rakett', title: 'Romrakett', tag: 'Verdensrommet', draw: drawRocket }
+  ];
+
+  // =========================================================================
+  // 2. STYLES & DOM FOR FULLSKJERM-OVERLAY + DEMO-KORT
+  // =========================================================================
+
+  const CSS = `
+    .fa-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      background: #fffbf7;
+      display: none;
+      flex-direction: column;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #1e293b;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .fa-overlay.is-open { display: flex; }
+
+    .fa-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: #ffffff;
+      border-bottom: 1px solid #fed7aa;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .fa-topbar-left, .fa-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fa-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid #e2e8f0;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+      line-height: 1;
+    }
+    .fa-btn:hover { background: #fff7ed; border-color: #fdba74; }
+    .fa-btn:active { transform: scale(0.97); }
+    .fa-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .fa-btn-primary {
+      background: #f97316;
+      border-color: #f97316;
+      color: #ffffff;
+    }
+    .fa-btn-primary:hover { background: #ea580c; border-color: #ea580c; }
+    .fa-btn-upsell {
+      background: #fff7ed;
+      border-color: #fb923c;
+      color: #c2410c;
+    }
+    .fa-btn-upsell:hover { background: #ffedd5; }
+
+    .fa-demo-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .fa-demo-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #fed7aa;
+      background: #fffbf7;
+      color: #7c2d12;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .fa-demo-pill.is-active {
+      background: #f97316;
+      border-color: #f97316;
+      color: #ffffff;
+    }
+
+    .fa-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow: hidden;
+      position: relative;
+    }
+    .fa-paper {
+      position: relative;
+      height: 100%;
+      max-height: 100%;
+      aspect-ratio: 840 / 1188;
+      max-width: 100%;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+    }
+    @media (max-aspect-ratio: 840/1300) {
+      .fa-paper {
+        height: auto;
+        width: 100%;
+      }
+    }
+    .fa-paper canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #fa-paint-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    #fa-line-canvas {
+      pointer-events: none;
+      mix-blend-mode: multiply;
+    }
+
+    .fa-dock {
+      background: #ffffff;
+      border-top: 1px solid #fed7aa;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .fa-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fa-tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .fa-tool-btn.is-active {
+      border-color: #f97316;
+      background: #fff7ed;
+      color: #c2410c;
+    }
+    .fa-sizes {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 6px;
+      padding-left: 10px;
+      border-left: 1px solid #e2e8f0;
+    }
+    .fa-size-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #e2e8f0;
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fa-size-btn.is-active {
+      border-color: #f97316;
+      background: #fff7ed;
+    }
+    .fa-size-dot {
+      border-radius: 50%;
+      background: #1e293b;
+      display: block;
+    }
+
+    .fa-palette {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fa-swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.2);
+      cursor: pointer;
+      transition: transform 0.12s;
+      padding: 0;
+    }
+    .fa-swatch:hover { transform: scale(1.1); }
+    .fa-swatch.is-active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 3px #f97316;
+    }
+
+    /* Demo-velger kort (brukes i 3. fane på index.html) */
+    .fa-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .fa-demo-card {
+      background: #ffffff;
+      border: 1.5px solid #fed7aa;
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .fa-demo-card:hover {
+      transform: translateY(-2px);
+      border-color: #f97316;
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.14);
+    }
+    .fa-demo-thumb {
+      width: 100%;
+      aspect-ratio: 840 / 1188;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #f1f5f9;
+      display: block;
+    }
+    .fa-demo-card-title {
+      font-weight: 700;
+      font-size: 15px;
+      color: #1e293b;
+    }
+    .fa-demo-card-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: #ea580c;
+      background: #fff7ed;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 640px) {
+      .fa-btn span.fa-hide-sm { display: none; }
+      .fa-swatch { width: 32px; height: 32px; }
+      .fa-topbar { padding: 8px 10px; }
+      .fa-stage { padding: 8px; }
+    }
+  `;
+
+  // =========================================================================
+  // 3. STATE & KJERNEFUNKSJONALITET
+  // =========================================================================
+
+  let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
+  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap;
+  let state = {
+    isOpen: false,
+    isDemo: false,
+    currentDemoId: 'snomann',
+    tool: 'fill', // 'fill' | 'brush' | 'eraser'
+    color: PALETTE[0].hex,
+    brushPx: BRUSH_SIZES[1].px,
+    drawing: false,
+    lastX: 0,
+    lastY: 0,
+    undoStack: [],
+    onCreateOwn: null
+  };
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    return [
+      parseInt(clean.slice(0, 2), 16),
+      parseInt(clean.slice(2, 4), 16),
+      parseInt(clean.slice(4, 6), 16)
+    ];
+  }
+
+  function ensureMounted() {
+    if (overlay) return;
+
+    const style = document.createElement('style');
+    style.textContent = CSS;
+    document.head.appendChild(style);
+
+    overlay = document.createElement('div');
+    overlay.className = 'fa-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Digital fargelegging');
+
+    overlay.innerHTML = `
+      <div class="fa-topbar">
+        <div class="fa-topbar-left">
+          <button type="button" class="fa-btn" id="fa-close-btn">← <span class="fa-hide-sm">Tilbake</span></button>
+          <span id="fa-title-badge" style="font-weight:700;font-size:15px;display:none;"></span>
+          <div class="fa-demo-pills" id="fa-demo-pills"></div>
+        </div>
+        <div class="fa-topbar-right">
+          <button type="button" class="fa-btn fa-btn-upsell" id="fa-upsell-btn">✨ Lag eget ark</button>
+          <button type="button" class="fa-btn" id="fa-undo-btn" disabled>↩ <span class="fa-hide-sm">Angre</span></button>
+          <button type="button" class="fa-btn" id="fa-clear-btn">🗑 <span class="fa-hide-sm">Tøm</span></button>
+          <button type="button" class="fa-btn" id="fa-print-btn">🖨 <span class="fa-hide-sm">Skriv ut</span></button>
+          <button type="button" class="fa-btn fa-btn-primary" id="fa-save-btn">⬇ Lagre</button>
+        </div>
+      </div>
+
+      <div class="fa-stage">
+        <div class="fa-paper">
+          <canvas id="fa-paint-canvas" width="${W}" height="${H}"></canvas>
+          <canvas id="fa-line-canvas" width="${W}" height="${H}"></canvas>
+        </div>
+      </div>
+
+      <div class="fa-dock">
+        <div class="fa-tools-row">
+          <button type="button" class="fa-tool-btn is-active" data-tool="fill">🪣 Fyll</button>
+          <button type="button" class="fa-tool-btn" data-tool="brush">🖌️ Pensel</button>
+          <button type="button" class="fa-tool-btn" data-tool="eraser">🧽 Viskelær</button>
+          <div class="fa-sizes" id="fa-sizes" style="display:none;"></div>
+        </div>
+        <div class="fa-palette" id="fa-palette"></div>
+      </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    paintCanvas = overlay.querySelector('#fa-paint-canvas');
+    lineCanvas = overlay.querySelector('#fa-line-canvas');
+    paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
+    lineCtx = lineCanvas.getContext('2d', { willReadFrequently: true });
+
+    undoBtn = overlay.querySelector('#fa-undo-btn');
+    demoPillsEl = overlay.querySelector('#fa-demo-pills');
+    upsellBtn = overlay.querySelector('#fa-upsell-btn');
+    titleBadgeEl = overlay.querySelector('#fa-title-badge');
+    sizesWrap = overlay.querySelector('#fa-sizes');
+
+    // Demo-knapper øverst
+    DEMOS.forEach((demo) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fa-demo-pill';
+      btn.dataset.demoId = demo.id;
+      btn.textContent = demo.title;
+      btn.addEventListener('click', () => loadDemo(demo.id));
+      demoPillsEl.appendChild(btn);
+    });
+
+    // Penselstørrelser
+    BRUSH_SIZES.forEach((sz, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fa-size-btn' + (idx === 1 ? ' is-active' : '');
+      btn.title = sz.label;
+      btn.innerHTML = `<span class="fa-size-dot" style="width:${sz.dot}px;height:${sz.dot}px;"></span>`;
+      btn.addEventListener('click', () => {
+        state.brushPx = sz.px;
+        sizesWrap.querySelectorAll('.fa-size-btn').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+      });
+      sizesWrap.appendChild(btn);
+    });
+
+    // Fargepalett
+    const paletteEl = overlay.querySelector('#fa-palette');
+    PALETTE.forEach((c, idx) => {
+      const sw = document.createElement('button');
+      sw.type = 'button';
+      sw.className = 'fa-swatch' + (idx === 0 ? ' is-active' : '');
+      sw.style.background = c.hex;
+      sw.title = c.name;
+      sw.setAttribute('aria-label', c.name);
+      sw.addEventListener('click', () => {
+        state.color = c.hex;
+        if (state.tool === 'eraser') setTool('brush');
+        paletteEl.querySelectorAll('.fa-swatch').forEach((s) => s.classList.remove('is-active'));
+        sw.classList.add('is-active');
+      });
+      paletteEl.appendChild(sw);
+    });
+
+    // Verktøyknapper
+    overlay.querySelectorAll('.fa-tool-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setTool(btn.dataset.tool));
+    });
+
+    // Toppknapper
+    overlay.querySelector('#fa-close-btn').addEventListener('click', close);
+    undoBtn.addEventListener('click', undo);
+    overlay.querySelector('#fa-clear-btn').addEventListener('click', clearPaint);
+    overlay.querySelector('#fa-save-btn').addEventListener('click', saveImage);
+    overlay.querySelector('#fa-print-btn').addEventListener('click', printImage);
+    upsellBtn.addEventListener('click', handleUpsell);
+
+    // Pointer-hendelser på canvas
+    paintCanvas.addEventListener('pointerdown', onPointerDown);
+    paintCanvas.addEventListener('pointermove', onPointerMove);
+    paintCanvas.addEventListener('pointerup', onPointerUp);
+    paintCanvas.addEventListener('pointercancel', onPointerUp);
+
+    // Escape-tast for å lukke
+    window.addEventListener('keydown', (e) => {
+      if (state.isOpen && e.key === 'Escape') close();
+      if (state.isOpen && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    });
+  }
+
+  function setTool(tool) {
+    state.tool = tool;
+    overlay.querySelectorAll('.fa-tool-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tool === tool);
+    });
+    sizesWrap.style.display = tool === 'fill' ? 'none' : 'inline-flex';
+  }
+
+  function resetPaintLayer() {
+    paintCtx.fillStyle = '#ffffff';
+    paintCtx.fillRect(0, 0, W, H);
+    state.undoStack = [];
+    updateUndoBtn();
+  }
+
+  function pushUndo() {
+    state.undoStack.push(paintCtx.getImageData(0, 0, W, H));
+    if (state.undoStack.length > MAX_UNDO) {
+      state.undoStack.shift();
+    }
+    updateUndoBtn();
+  }
+
+  function undo() {
+    if (!state.undoStack.length) return;
+    const prev = state.undoStack.pop();
+    paintCtx.putImageData(prev, 0, 0);
+    updateUndoBtn();
+  }
+
+  function clearPaint() {
+    pushUndo(); // Gjør "Tøm" mulig å angre!
+    paintCtx.fillStyle = '#ffffff';
+    paintCtx.fillRect(0, 0, W, H);
+  }
+
+  function updateUndoBtn() {
+    if (undoBtn) undoBtn.disabled = state.undoStack.length === 0;
+  }
+
+  function getCanvasCoords(e) {
+    const rect = paintCanvas.getBoundingClientRect();
+    return {
+      x: Math.round(((e.clientX - rect.left) / rect.width) * W),
+      y: Math.round(((e.clientY - rect.top) / rect.height) * H)
+    };
+  }
+
+  function onPointerDown(e) {
+    e.preventDefault();
+    const { x, y } = getCanvasCoords(e);
+    if (x < 0 || x >= W || y < 0 || y >= H) return;
+
+    if (state.tool === 'fill') {
+      pushUndo();
+      floodFill(x, y, state.color);
+      return;
+    }
+
+    pushUndo();
+    state.drawing = true;
+    state.lastX = x;
+    state.lastY = y;
+    paintCanvas.setPointerCapture(e.pointerId);
+
+    const drawColor = state.tool === 'eraser' ? '#ffffff' : state.color;
+    paintCtx.fillStyle = drawColor;
+    paintCtx.beginPath();
+    paintCtx.arc(x, y, state.brushPx / 2, 0, Math.PI * 2);
+    paintCtx.fill();
+  }
+
+  function onPointerMove(e) {
+    if (!state.drawing) return;
+    e.preventDefault();
+    const { x, y } = getCanvasCoords(e);
+
+    paintCtx.strokeStyle = state.tool === 'eraser' ? '#ffffff' : state.color;
+    paintCtx.lineWidth = state.brushPx;
+    paintCtx.lineCap = 'round';
+    paintCtx.lineJoin = 'round';
+    paintCtx.beginPath();
+    paintCtx.moveTo(state.lastX, state.lastY);
+    paintCtx.lineTo(x, y);
+    paintCtx.stroke();
+
+    state.lastX = x;
+    state.lastY = y;
+  }
+
+  function onPointerUp(e) {
+    if (!state.drawing) return;
+    state.drawing = false;
+    try {
+      paintCanvas.releasePointerCapture(e.pointerId);
+    } catch (_) {}
+  }
+
+  // =========================================================================
+  // 4. HURTIG BØTTEFYLL MED KANT-UTJEVNING MOT STREKLAGET
+  // =========================================================================
+
+  function floodFill(startX, startY, hexColor) {
+    const paintImg = paintCtx.getImageData(0, 0, W, H);
+    const lineImg = lineCtx.getImageData(0, 0, W, H);
+    const pData = paintImg.data;
+    const lData = lineImg.data;
+
+    const [fr, fg, fb] = hexToRgb(hexColor);
+    const startOffset = (startY * W + startX) * 4;
+
+    function isBarrier(off) {
+      return lData[off] * 0.299 + lData[off + 1] * 0.587 + lData[off + 2] * 0.114 < 175;
+    }
+
+    // Ikke fyll hvis man trykker rett på en svart strek
+    if (isBarrier(startOffset)) return;
+
+    const tr = pData[startOffset];
+    const tg = pData[startOffset + 1];
+    const tb = pData[startOffset + 2];
+
+    if (Math.abs(tr - fr) < 4 && Math.abs(tg - fg) < 4 && Math.abs(tb - fb) < 4) {
+      return;
+    }
+
+    const tol = 32;
+    const visited = new Uint8Array(W * H);
+
+    function matches(pos) {
+      if (visited[pos]) return false;
+      const off = pos * 4;
+      if (isBarrier(off)) return false;
+      return (
+        Math.abs(pData[off] - tr) <= tol &&
+        Math.abs(pData[off + 1] - tg) <= tol &&
+        Math.abs(pData[off + 2] - tb) <= tol
+      );
+    }
+
+    function paintPixel(pos) {
+      const off = pos * 4;
+      pData[off] = fr;
+      pData[off + 1] = fg;
+      pData[off + 2] = fb;
+      pData[off + 3] = 255;
+    }
+
+    function bleedBarrier(x, y) {
+      if (x < 0 || x >= W || y < 0 || y >= H) return;
+      const pos = y * W + x;
+      const off = pos * 4;
+      if (isBarrier(off)) {
+        paintPixel(pos);
+      }
+    }
+
+    const stack = [startX, startY];
+    while (stack.length > 0) {
+      const y = stack.pop();
+      const x = stack.pop();
+
+      let lx = x;
+      const row = y * W;
+      while (lx >= 0 && matches(row + lx)) lx--;
+      bleedBarrier(lx, y);
+      lx++;
+
+      let rx = x;
+      while (rx < W && matches(row + rx)) rx++;
+      bleedBarrier(rx, y);
+      rx--;
+
+      let spanAbove = false;
+      let spanBelow = false;
+
+      for (let cx = lx; cx <= rx; cx++) {
+        const pos = row + cx;
+        visited[pos] = 1;
+        paintPixel(pos);
+
+        if (y > 0) {
+          const upPos = pos - W;
+          if (matches(upPos)) {
+            if (!spanAbove) {
+              stack.push(cx, y - 1);
+              spanAbove = true;
+            }
+          } else {
+            spanAbove = false;
+            bleedBarrier(cx, y - 1);
+          }
+        }
+
+        if (y < H - 1) {
+          const dnPos = pos + W;
+          if (matches(dnPos)) {
+            if (!spanBelow) {
+              stack.push(cx, y + 1);
+              spanBelow = true;
+            }
+          } else {
+            spanBelow = false;
+            bleedBarrier(cx, y + 1);
+          }
+        }
+      }
+    }
+
+    paintCtx.putImageData(paintImg, 0, 0);
+  }
+
+  // =========================================================================
+  // 5. LASTING AV MOTIV (DEMO ELLER GEMINI-BILDE)
+  // =========================================================================
+
+  function loadDemo(demoId) {
+    const demo = DEMOS.find((d) => d.id === demoId) || DEMOS[0];
+    state.isDemo = true;
+    state.currentDemoId = demo.id;
+
+    demoPillsEl.style.display = 'flex';
+    titleBadgeEl.style.display = 'none';
+    upsellBtn.style.display = 'inline-flex';
+
+    demoPillsEl.querySelectorAll('.fa-demo-pill').forEach((p) => {
+      p.classList.toggle('is-active', p.dataset.demoId === demo.id);
+    });
+
+    demo.draw(lineCtx);
+    resetPaintLayer();
+  }
+
+  function loadCustomImage(imageSrc, title) {
+    state.isDemo = false;
+    demoPillsEl.style.display = 'none';
+    titleBadgeEl.textContent = title || 'Ditt fargeark';
+    titleBadgeEl.style.display = 'inline';
+    upsellBtn.style.display = 'none';
+
+    resetPaintLayer();
+    lineCtx.fillStyle = '#ffffff';
+    lineCtx.fillRect(0, 0, W, H);
+
+    const img = new Image();
+    if (/^https?:\/\//i.test(imageSrc)) {
+      img.crossOrigin = 'anonymous';
+    }
+    img.onload = () => {
+      lineCtx.fillStyle = '#ffffff';
+      lineCtx.fillRect(0, 0, W, H);
+
+      const pad = 24;
+      const maxW = W - pad * 2;
+      const maxH = H - pad * 2 - 20; // Litt ekstra luft nederst for signatur
+      const scale = Math.min(maxW / img.width, maxH / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      const dx = (W - dw) / 2;
+      const dy = (H - 20 - dh) / 2;
+
+      lineCtx.drawImage(img, dx, dy, dw, dh);
+
+      // Rens nesten-hvite bakgrunnspiksler til ren hvit for sylskarp multiply
+      try {
+        const imgData = lineCtx.getImageData(0, 0, W, H);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+          if (lum > 235) {
+            d[i] = d[i + 1] = d[i + 2] = 255;
+          }
+        }
+        lineCtx.putImageData(imgData, 0, 0);
+      } catch (_) {
+        // Ignorer hvis bildet er fra fremmed domene uten CORS
+      }
+    };
+    img.src = imageSrc;
+  }
+
+  // =========================================================================
+  // 6. EKSPORT MED DISKRET "fargeark.no"-SIGNATUR & UTSKRIFT
+  // =========================================================================
+
+  function renderCompositeDataUrl() {
+    const out = document.createElement('canvas');
+    out.width = W;
+    out.height = H;
+    const oCtx = out.getContext('2d');
+
+    // 1. Fargelaget nederst
+    oCtx.fillStyle = '#ffffff';
+    oCtx.fillRect(0, 0, W, H);
+    oCtx.drawImage(paintCanvas, 0, 0);
+
+    // 2. Streklaget multiplisert øverst
+    oCtx.globalCompositeOperation = 'multiply';
+    oCtx.drawImage(lineCanvas, 0, 0);
+    oCtx.globalCompositeOperation = 'source-over';
+
+    // 3. Diskret signatur i bunnmargen
+    oCtx.save();
+    oCtx.font = '600 17px system-ui, -apple-system, sans-serif';
+    oCtx.fillStyle = '#94a3b8';
+    oCtx.textAlign = 'right';
+    oCtx.textBaseline = 'middle';
+    oCtx.fillText('Lagd på fargeark.no', W - 36, H - 20);
+    oCtx.restore();
+
+    return out.toDataURL('image/png');
+  }
+
+  function saveImage() {
+    const url = renderCompositeDataUrl();
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = state.isDemo ? `fargeark-${state.currentDemoId}.png` : 'fargeark-kunstverk.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function printImage() {
+    const url = renderCompositeDataUrl();
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;';
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`<!doctype html><html><head><title>Skriv ut – fargeark.no</title>
+      <style>
+        @page { size: A4 portrait; margin: 6mm; }
+        body { margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; }
+        img { max-width: 100%; max-height: 100vh; object-fit: contain; }
+      </style></head>
+      <body><img src="${url}" onload="setTimeout(function(){window.focus();window.print();}, 150);" /></body></html>`);
+    doc.close();
+
+    setTimeout(() => iframe.remove(), 60000);
+  }
+
+  // =========================================================================
+  // 7. OFFENTLIG API, UPSELL & AUTOMATISK DEMO-VELGER
+  // =========================================================================
+
+  function openOverlay() {
+    ensureMounted();
+    state.isOpen = true;
+    overlay.classList.add('is-open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function close() {
+    if (!overlay) return;
+    state.isOpen = false;
+    overlay.classList.remove('is-open');
+    document.body.style.overflow = '';
+    if (window.location.hash === '#fargelegg') {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  function handleUpsell() {
+    close();
+    if (typeof state.onCreateOwn === 'function') {
+      state.onCreateOwn();
+      return;
+    }
+    if (window.FargeleggerConfig && typeof window.FargeleggerConfig.onCreateOwn === 'function') {
+      window.FargeleggerConfig.onCreateOwn();
+      return;
+    }
+    // Standard fallback: klikk på "Fra tekst / idé"-fanen hvis den finnes
+    const textTab = document.querySelector('[data-fargelegger-create-target]');
+    if (textTab) {
+      textTab.click();
+      textTab.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function renderDemoPicker(container) {
+    ensureMounted();
+    const el = typeof container === 'string' ? document.querySelector(container) : container;
+    if (!el) return;
+
+    el.innerHTML = '';
+    el.classList.add('fa-demo-grid');
+
+    DEMOS.forEach((demo) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'fa-demo-card';
+
+      const thumb = document.createElement('canvas');
+      thumb.className = 'fa-demo-thumb';
+      thumb.width = W;
+      thumb.height = H;
+      const tCtx = thumb.getContext('2d');
+      demo.draw(tCtx);
+
+      const title = document.createElement('div');
+      title.className = 'fa-demo-card-title';
+      title.textContent = demo.title;
+
+      const badge = document.createElement('div');
+      badge.className = 'fa-demo-card-badge';
+      badge.textContent = '🎨 Fargelegg gratis';
+
+      card.appendChild(thumb);
+      card.appendChild(title);
+      card.appendChild(badge);
+      card.addEventListener('click', () => window.Fargelegger.openDemo(demo.id));
+      el.appendChild(card);
+    });
+  }
+
+  function checkHash() {
+    if (window.location.hash === '#fargelegg') {
+      window.Fargelegger.openDemo('snomann');
+    }
+  }
+
+  window.Fargelegger = {
+    open(imageSrc, options = {}) {
+      openOverlay();
+      state.onCreateOwn = options.onCreateOwn || null;
+      loadCustomImage(imageSrc, options.title);
+    },
+    openDemo(demoId = 'snomann', options = {}) {
+      openOverlay();
+      state.onCreateOwn = options.onCreateOwn || null;
+      loadDemo(demoId);
+    },
+    close,
+    renderDemoPicker
+  };
+
+  function autoInit() {
+    const picker = document.getElementById('gratis-demo-grid');
+    if (picker) renderDemoPicker(picker);
+    checkHash();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoInit);
+  } else {
+    autoInit();
+  }
+  window.addEventListener('hashchange', checkHash);
+})();
