@@ -863,6 +863,7 @@
       padding: 12px;
       overflow: hidden;
       position: relative;
+      touch-action: none;
     }
     .fa-paper {
       position: relative;
@@ -874,6 +875,8 @@
       border-radius: 14px;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
       overflow: hidden;
+      transform-origin: center center;
+      will-change: transform;
     }
     @media (max-aspect-ratio: 840/1300) {
       .fa-paper {
@@ -1044,7 +1047,7 @@
 
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
   let barrierMask = new Uint8Array(W * H);
-  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap;
+  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn;
   let saveTimer = null;
   let state = {
     isOpen: false,
@@ -1161,6 +1164,7 @@
           <div class="fa-demo-pills" id="fa-demo-pills"></div>
         </div>
         <div class="fa-topbar-right">
+          <button type="button" class="fa-btn fa-btn-upsell" id="fa-zoom-reset-btn" style="display:none;">🔍 Full</button>
           <button type="button" class="fa-btn fa-btn-upsell" id="fa-upsell-btn">✨ Lag eget ark</button>
           <button type="button" class="fa-btn" id="fa-undo-btn" disabled>↩ <span class="fa-hide-sm">Angre</span></button>
           <button type="button" class="fa-btn" id="fa-clear-btn">🗑 <span class="fa-hide-sm">Tøm</span></button>
@@ -1199,6 +1203,12 @@
     upsellBtn = overlay.querySelector('#fa-upsell-btn');
     titleBadgeEl = overlay.querySelector('#fa-title-badge');
     sizesWrap = overlay.querySelector('#fa-sizes');
+    stageEl = overlay.querySelector('.fa-stage');
+    paperEl = overlay.querySelector('.fa-paper');
+    zoomResetBtn = overlay.querySelector('#fa-zoom-reset-btn');
+    zoomResetBtn.addEventListener('click', resetZoom);
+    stageEl.addEventListener('wheel', onWheelZoom, { passive: false });
+
 
     // Demo-knapper øverst
     DEMOS.forEach((demo) => {
@@ -1323,15 +1333,96 @@
     };
   }
 
+  // --- Zoom & panorering (to-finger på mobil + musehjul på PC) ---
+  const activePointers = new Map();
+  let zoom = { scale: 1, panX: 0, panY: 0 };
+  let pinch = { active: false, startDist: 0, startScale: 1, startPanX: 0, startPanY: 0, startMidX: 0, startMidY: 0 };
+  let tapStart = null;
+  let blockUntilAllUp = false;
+
+  function applyTransform() {
+    if (!paperEl) return;
+    if (zoom.scale <= 1.02) {
+      zoom.scale = 1;
+      zoom.panX = 0;
+      zoom.panY = 0;
+    } else {
+      const maxPanX = (paperEl.offsetWidth * (zoom.scale - 1)) / 2 + 80;
+      const maxPanY = (paperEl.offsetHeight * (zoom.scale - 1)) / 2 + 80;
+      zoom.panX = Math.max(-maxPanX, Math.min(maxPanX, zoom.panX));
+      zoom.panY = Math.max(-maxPanY, Math.min(maxPanY, zoom.panY));
+    }
+
+    paperEl.style.transform = zoom.scale === 1
+      ? ''
+      : `translate(${zoom.panX}px, ${zoom.panY}px) scale(${zoom.scale})`;
+
+    if (zoomResetBtn) {
+      zoomResetBtn.style.display = zoom.scale > 1.02 ? 'inline-flex' : 'none';
+      zoomResetBtn.textContent = `🔍 Full (${Math.round(zoom.scale * 100)}%)`;
+    }
+  }
+
+  function resetZoom() {
+    zoom = { scale: 1, panX: 0, panY: 0 };
+    applyTransform();
+  }
+
+  function onWheelZoom(e) {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.15 : 1 / 1.15;
+    const nextScale = Math.max(1, Math.min(4, zoom.scale * factor));
+    const rect = stageEl.getBoundingClientRect();
+    const cx = e.clientX - (rect.left + rect.width / 2);
+    const cy = e.clientY - (rect.top + rect.height / 2);
+    const ratio = nextScale / zoom.scale;
+
+    zoom.panX = zoom.panX * ratio + cx * (1 - ratio);
+    zoom.panY = zoom.panY * ratio + cy * (1 - ratio);
+    zoom.scale = nextScale;
+    applyTransform();
+  }
+
+  function startPinchGesture() {
+    const pts = Array.from(activePointers.values());
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    pinch = {
+      active: true,
+      startDist: Math.hypot(dx, dy) || 1,
+      startScale: zoom.scale,
+      startPanX: zoom.panX,
+      startPanY: zoom.panY,
+      startMidX: (pts[0].x + pts[1].x) / 2,
+      startMidY: (pts[0].y + pts[1].y) / 2
+    };
+  }
+
   function onPointerDown(e) {
     e.preventDefault();
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+    // Andre finger landet -> avbryt eventuell påbegynt strek og gå rett i zoom
+    if (activePointers.size === 2) {
+      if (state.drawing) {
+        state.drawing = false;
+        undo(); // Fjern liten prikk fra finger 1 før finger 2 traff
+      }
+      tapStart = null;
+      blockUntilAllUp = true;
+      startPinchGesture();
+      return;
+    }
+
+    if (activePointers.size > 2 || blockUntilAllUp) return;
+
     const { x, y } = getCanvasCoords(e);
     if (x < 0 || x >= W || y < 0 || y >= H) return;
 
+    // For bøttefyll venter vi til fingeren løftes (unngår uhell-fyll ved zoom)
     if (state.tool === 'fill') {
-      pushUndo();
-      floodFill(x, y, state.color);
-      scheduleDraftSave();
+      tapStart = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, x, y, moved: false };
       return;
     }
 
@@ -1339,7 +1430,6 @@
     state.drawing = true;
     state.lastX = x;
     state.lastY = y;
-    paintCanvas.setPointerCapture(e.pointerId);
 
     const drawColor = state.tool === 'eraser' ? '#ffffff' : state.color;
     paintCtx.fillStyle = drawColor;
@@ -1349,8 +1439,38 @@
   }
 
   function onPointerMove(e) {
-    if (!state.drawing) return;
+    if (!activePointers.has(e.pointerId)) return;
     e.preventDefault();
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    // To-finger zoom & panorering
+    if (pinch.active && activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      const midX = (pts[0].x + pts[1].x) / 2;
+      const midY = (pts[0].y + pts[1].y) / 2;
+
+      const nextScale = Math.max(1, Math.min(4, pinch.startScale * (dist / pinch.startDist)));
+      const ratio = nextScale / pinch.startScale;
+      const rect = stageEl.getBoundingClientRect();
+      const stageCX = rect.left + rect.width / 2;
+      const stageCY = rect.top + rect.height / 2;
+
+      zoom.scale = nextScale;
+      zoom.panX = pinch.startPanX * ratio + (midX - stageCX) - (pinch.startMidX - stageCX) * ratio;
+      zoom.panY = pinch.startPanY * ratio + (midY - stageCY) - (pinch.startMidY - stageCY) * ratio;
+      applyTransform();
+      return;
+    }
+
+    if (tapStart && tapStart.id === e.pointerId) {
+      if (Math.hypot(e.clientX - tapStart.clientX, e.clientY - tapStart.clientY) > 10) {
+        tapStart.moved = true;
+      }
+      return;
+    }
+
+    if (!state.drawing) return;
     const { x, y } = getCanvasCoords(e);
 
     paintCtx.strokeStyle = state.tool === 'eraser' ? '#ffffff' : state.color;
@@ -1367,13 +1487,34 @@
   }
 
   function onPointerUp(e) {
-    if (!state.drawing) return;
-    state.drawing = false;
-    try {
-      paintCanvas.releasePointerCapture(e.pointerId);
-    } catch (_) {}
-    scheduleDraftSave();
+    activePointers.delete(e.pointerId);
+    try { paintCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+
+    if (activePointers.size < 2) {
+      pinch.active = false;
+    }
+
+    // Utfør bøttefyll hvis det var et rent enkelttrykk
+    if (tapStart && tapStart.id === e.pointerId) {
+      const tap = tapStart;
+      tapStart = null;
+      if (!tap.moved && !blockUntilAllUp) {
+        pushUndo();
+        floodFill(tap.x, tap.y, state.color);
+        scheduleDraftSave();
+      }
+    }
+
+    if (state.drawing) {
+      state.drawing = false;
+      scheduleDraftSave();
+    }
+
+    if (activePointers.size === 0) {
+      blockUntilAllUp = false;
+    }
   }
+
 
    // =========================================================================
   // 4. USYNLIG TETTE-MASKE & HURTIG BØTTEFYLL
@@ -1552,6 +1693,7 @@
     demo.draw(lineCtx);
     buildBarrierMask(0, 175);
     resetPaintLayer();
+    resetZoom();
     state.currentStorageKey = 'demo:' + demo.id;
     restoreDraft(state.currentStorageKey);
   }
