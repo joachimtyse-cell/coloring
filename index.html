@@ -2296,6 +2296,13 @@
       });
     });
 
+    // --- Klikkbar logo (hjem / til toppen) ---
+    document.getElementById('brand-home-link')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeModal();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
     // --- Initialisering ---
     const savedProfile = safeStorageGet(STORAGE_KEY_PROFILE, 'all') || 'all';
     applyProfile(savedProfile, false, false);
