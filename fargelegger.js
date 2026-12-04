@@ -1556,7 +1556,7 @@
     restoreDraft(state.currentStorageKey);
   }
 
-  function loadCustomImage(imageSrc, title) {
+    function loadCustomImage(imageSrc, title) {
     state.isDemo = false;
     demoPillsEl.style.display = 'none';
     titleBadgeEl.textContent = title || 'Ditt fargeark';
@@ -1575,18 +1575,63 @@
       lineCtx.fillStyle = '#ffffff';
       lineCtx.fillRect(0, 0, W, H);
 
-      const pad = 24;
-      const maxW = W - pad * 2;
-      const maxH = H - pad * 2 - 20; // Litt ekstra luft nederst for signatur
-      const scale = Math.min(maxW / img.width, maxH / img.height);
-      const dw = img.width * scale;
-      const dh = img.height * scale;
+      // 1. Tegn på midlertidig canvas for å finne og klippe bort tom hvit marg
+      const iw = img.width;
+      const ih = img.height;
+      const tmp = document.createElement('canvas');
+      tmp.width = iw;
+      tmp.height = ih;
+      const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+      tCtx.fillStyle = '#ffffff';
+      tCtx.fillRect(0, 0, iw, ih);
+      tCtx.drawImage(img, 0, 0);
+
+      let sx = 0, sy = 0, sw = iw, sh = ih;
+
+      try {
+        const data = tCtx.getImageData(0, 0, iw, ih).data;
+        let minX = iw, minY = ih, maxX = -1, maxY = -1;
+
+        for (let y = 0; y < ih; y++) {
+          const row = y * iw * 4;
+          for (let x = 0; x < iw; x++) {
+            const off = row + x * 4;
+            const lum = data[off] * 0.299 + data[off + 1] * 0.587 + data[off + 2] * 0.114;
+            if (lum < 225) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+
+        // Bruk beskjæringen hvis vi fant et ekte motiv
+        if (maxX - minX > 20 && maxY - minY > 20) {
+          sx = minX;
+          sy = minY;
+          sw = maxX - minX + 1;
+          sh = maxY - minY + 1;
+        }
+      } catch (_) {
+        // Fallback til hele bildet hvis CORS blokkerer piksel-lesing
+      }
+
+      // 2. Skaler det beskårne motivet opp så det fyller arket pent
+      const padX = 24;
+      const padTop = 24;
+      const padBottom = 38; // Litt plass nederst til "Lagd på fargeark.no"
+      const maxW = W - padX * 2;
+      const maxH = H - padTop - padBottom;
+      const scale = Math.min(maxW / sw, maxH / sh);
+      const dw = sw * scale;
+      const dh = sh * scale;
       const dx = (W - dw) / 2;
-      const dy = (H - 20 - dh) / 2;
+      const dy = padTop + (maxH - dh) / 2;
 
-      lineCtx.drawImage(img, dx, dy, dw, dh);
+      lineCtx.drawImage(tmp, sx, sy, sw, sh, dx, dy, dw, dh);
 
-      // Rens nesten-hvite bakgrunnspiksler til ren hvit for sylskarp multiply
+      // 3. Rens nesten-hvite bakgrunnspiksler til ren hvit for sylskarp multiply
       try {
         const imgData = lineCtx.getImageData(0, 0, W, H);
         const d = imgData.data;
@@ -1598,14 +1643,16 @@
         }
         lineCtx.putImageData(imgData, 0, 0);
       } catch (_) {
-        // Ignorer hvis bildet er fra fremmed domene uten CORS
+        // Ignorer ved CORS-feil
       }
-    buildBarrierMask(2, 220);
-    state.currentStorageKey = hashImageKey(imageSrc);
-    restoreDraft(state.currentStorageKey);
+
+      buildBarrierMask(2, 220);
+      state.currentStorageKey = hashImageKey(imageSrc);
+      restoreDraft(state.currentStorageKey);
     };
     img.src = imageSrc;
   }
+
 
   // =========================================================================
   // 6. EKSPORT MED DISKRET "fargeark.no"-SIGNATUR & UTSKRIFT
