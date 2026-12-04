@@ -1043,6 +1043,7 @@
   // =========================================================================
 
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
+  let barrierMask = new Uint8Array(W * H);
   let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap;
   let state = {
     isOpen: false,
@@ -1298,26 +1299,63 @@
     } catch (_) {}
   }
 
+   // =========================================================================
+  // 4. USYNLIG TETTE-MASKE & HURTIG BØTTEFYLL
   // =========================================================================
-  // 4. HURTIG BØTTEFYLL MED KANT-UTJEVNING MOT STREKLAGET
-  // =========================================================================
+
+  function buildBarrierMask(dilateRadius = 0, threshold = 175) {
+    const lineImg = lineCtx.getImageData(0, 0, W, H);
+    const lData = lineImg.data;
+    const raw = new Uint8Array(W * H);
+
+    for (let i = 0; i < W * H; i++) {
+      const off = i * 4;
+      const lum = lData[off] * 0.299 + lData[off + 1] * 0.587 + lData[off + 2] * 0.114;
+      if (lum < threshold) raw[i] = 1;
+    }
+
+    if (dilateRadius <= 0) {
+      barrierMask = raw;
+      return;
+    }
+
+    // Separabel 2-pass utvidelse (horisontal + vertikal) som tetter små AI-glipper
+    const temp = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (!raw[row + x]) continue;
+        const x0 = Math.max(0, x - dilateRadius);
+        const x1 = Math.min(W - 1, x + dilateRadius);
+        for (let nx = x0; nx <= x1; nx++) temp[row + nx] = 1;
+      }
+    }
+
+    const out = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (!temp[row + x]) continue;
+        const y0 = Math.max(0, y - dilateRadius);
+        const y1 = Math.min(H - 1, y + dilateRadius);
+        for (let ny = y0; ny <= y1; ny++) out[ny * W + x] = 1;
+      }
+    }
+
+    barrierMask = out;
+  }
 
   function floodFill(startX, startY, hexColor) {
     const paintImg = paintCtx.getImageData(0, 0, W, H);
-    const lineImg = lineCtx.getImageData(0, 0, W, H);
     const pData = paintImg.data;
-    const lData = lineImg.data;
 
     const [fr, fg, fb] = hexToRgb(hexColor);
-    const startOffset = (startY * W + startX) * 4;
+    const startPos = startY * W + startX;
 
-    function isBarrier(off) {
-      return lData[off] * 0.299 + lData[off + 1] * 0.587 + lData[off + 2] * 0.114 < 175;
-    }
+    // Ikke fyll hvis man trykker rett på en strek/barriere
+    if (barrierMask[startPos]) return;
 
-    // Ikke fyll hvis man trykker rett på en svart strek
-    if (isBarrier(startOffset)) return;
-
+    const startOffset = startPos * 4;
     const tr = pData[startOffset];
     const tg = pData[startOffset + 1];
     const tb = pData[startOffset + 2];
@@ -1328,11 +1366,11 @@
 
     const tol = 32;
     const visited = new Uint8Array(W * H);
+    const bleedR = state.isDemo ? 1 : 2;
 
     function matches(pos) {
-      if (visited[pos]) return false;
+      if (visited[pos] || barrierMask[pos]) return false;
       const off = pos * 4;
-      if (isBarrier(off)) return false;
       return (
         Math.abs(pData[off] - tr) <= tol &&
         Math.abs(pData[off + 1] - tg) <= tol &&
@@ -1348,12 +1386,18 @@
       pData[off + 3] = 255;
     }
 
-    function bleedBarrier(x, y) {
-      if (x < 0 || x >= W || y < 0 || y >= H) return;
-      const pos = y * W + x;
-      const off = pos * 4;
-      if (isBarrier(off)) {
-        paintPixel(pos);
+    // Bløder fargen inn under de svarte strekene så tette-masken ikke etterlater hvit kant
+    function bleedBarrier(cx, cy) {
+      const y0 = Math.max(0, cy - bleedR);
+      const y1 = Math.min(H - 1, cy + bleedR);
+      const x0 = Math.max(0, cx - bleedR);
+      const x1 = Math.min(W - 1, cx + bleedR);
+      for (let ny = y0; ny <= y1; ny++) {
+        const nrow = ny * W;
+        for (let nx = x0; nx <= x1; nx++) {
+          const npos = nrow + nx;
+          if (barrierMask[npos]) paintPixel(npos);
+        }
       }
     }
 
@@ -1430,6 +1474,7 @@
     });
 
     demo.draw(lineCtx);
+    buildBarrierMask(0, 175);
     resetPaintLayer();
   }
 
@@ -1477,6 +1522,7 @@
       } catch (_) {
         // Ignorer hvis bildet er fra fremmed domene uten CORS
       }
+    buildBarrierMask(2, 220);
     };
     img.src = imageSrc;
   }
