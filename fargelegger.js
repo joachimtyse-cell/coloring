@@ -1073,7 +1073,7 @@
 
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
   let barrierMask = new Uint8Array(W * H);
-  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn; fillModeWrap;
+  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn, fillModeWrap;
   let saveTimer = null;
   let state = {
     isOpen: false,
