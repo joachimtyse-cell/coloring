@@ -1,11 +1,14 @@
 /**
- * Fargelegger for fargeark.no
+ * Fargelegger for fargeark.no (v2.1)
  * Frittstående fullskjerm-fargelegging med:
  * - To-lags multiply (svarte streker holder seg alltid skarpe)
- * - Hurtig scanline-bøttefyll med 1px kant-blødning mot mørke streker (ingen hvite glipper)
+ * - Hurtig scanline-bøttefyll med Skarp / Tett-modus (morfologisk lukking)
+ * - Pensel, Sprayboks, Regnbuepensel og Viskelær med 3 størrelser
+ * - "🔒 Innenfor"-lås som holder pensel, spray og regnbue inne i valgt felt per strøk
+ * - Konfetti-feiring ved lagring av kunstverk
+ * - Autolagring i IndexedDB + pinch-to-zoom og musehjul-zoom
  * - 4 innebygde gratis-motiver (0 kr i API-kostnad)
- * - Diskret upsell-knapp ("Lag eget ark") i demomodus
- * - Diskret "fargeark.no"-signatur nederst ved lagring og utskrift
+ * - Diskret svart-hvitt blyantlogo + "Laget på fargeark.no" ved lagring og utskrift
  * - Støtte for direkte lenke: https://fargeark.no/#fargelegg
  */
 (function () {
@@ -200,7 +203,6 @@
     fillStroke(ctx);
 
     // Snømann - armer med votter
-    // Venstre arm
     ctx.beginPath();
     ctx.moveTo(295, 595);
     ctx.lineTo(185, 535);
@@ -208,7 +210,6 @@
     ctx.lineTo(305, 575);
     ctx.closePath();
     fillStroke(ctx);
-    // Venstre vott
     ctx.beginPath();
     ctx.ellipse(175, 515, 32, 24, -0.5, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -216,7 +217,6 @@
     ctx.ellipse(196, 495, 12, 16, 0.3, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Høyre arm
     ctx.beginPath();
     ctx.moveTo(495, 595);
     ctx.lineTo(595, 535);
@@ -224,7 +224,6 @@
     ctx.lineTo(485, 575);
     ctx.closePath();
     fillStroke(ctx);
-    // Høyre vott
     ctx.beginPath();
     ctx.ellipse(605, 515, 32, 24, 0.5, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -292,7 +291,6 @@
     fillStroke(ctx);
 
     ctx.restore();
-    // Tegn ytre ramme på nytt øverst
     setupLineStyle(ctx, 8);
     roundRect(ctx, 32, 32, W - 64, H - 76, 26);
     ctx.stroke();
@@ -337,7 +335,7 @@
     drawHeart(ctx, 605, 290, 0.9);
     drawHeart(ctx, 155, 370, 0.7);
 
-    // Hale (3 fargelag)
+    // Hale
     ctx.beginPath();
     ctx.moveTo(275, 715);
     ctx.bezierCurveTo(165, 675, 135, 795, 195, 865);
@@ -383,10 +381,8 @@
     ctx.ellipse(395, 755, 145, 92, 0, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Liten stjerne på hoften (cutie mark)
     drawStar(ctx, 325, 745, 5, 28, 13);
 
-    // Hals
     ctx.beginPath();
     ctx.moveTo(455, 710);
     ctx.quadraticCurveTo(465, 595, 485, 525);
@@ -395,7 +391,7 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Man (3 lokker langs halsen)
+    // Man
     [
       [472, 540, 405, 545, 412, 602, 468, 598],
       [464, 598, 392, 610, 404, 665, 458, 658],
@@ -408,7 +404,7 @@
       fillStroke(ctx);
     });
 
-    // Horn med striper
+    // Horn
     ctx.beginPath();
     ctx.moveTo(572, 455);
     ctx.lineTo(652, 315);
@@ -430,17 +426,15 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Hode
+    // Hode + mule + pannelugg
     ctx.beginPath();
     ctx.ellipse(575, 520, 96, 72, 0.16, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Mule
     ctx.beginPath();
     ctx.ellipse(642, 545, 42, 40, 0.1, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Pannelugg
     ctx.beginPath();
     ctx.moveTo(548, 454);
     ctx.bezierCurveTo(518, 445, 498, 495, 535, 515);
@@ -492,7 +486,7 @@
 
     setupLineStyle(ctx, 7);
 
-    // Sol i øvre venstre hjørne
+    // Sol
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
       ctx.beginPath();
@@ -510,7 +504,7 @@
     drawCloud(ctx, 410, 145, 0.9);
     drawCloud(ctx, 680, 185, 0.8);
 
-    // Vulkan til høyre
+    // Vulkan
     ctx.beginPath();
     ctx.moveTo(565, 920);
     ctx.lineTo(660, 560);
@@ -519,7 +513,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Lavakant på vulkanen
     ctx.beginPath();
     ctx.moveTo(660, 560);
     ctx.lineTo(725, 560);
@@ -530,11 +523,10 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Røykskyer over vulkanen
     drawCloud(ctx, 695, 480, 0.65);
     drawCloud(ctx, 730, 385, 0.5);
 
-    // Bakke
+    // Bakke + busk
     ctx.beginPath();
     ctx.moveTo(20, 925);
     ctx.quadraticCurveTo(420, 880, 820, 930);
@@ -543,16 +535,15 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Busk til venstre
     drawCloud(ctx, 135, 915, 1.15);
 
-    // Dinosaur - bakre bein
+    // Bakre bein
     roundRect(ctx, 305, 810, 62, 150, 22);
     fillStroke(ctx);
     roundRect(ctx, 455, 810, 62, 150, 22);
     fillStroke(ctx);
 
-    // Dinosaur - hale, kropp og hals som én myk, lukket silhuett
+    // Kropp og hals
     ctx.beginPath();
     ctx.moveTo(105, 845);
     ctx.quadraticCurveTo(185, 845, 225, 765);
@@ -579,7 +570,7 @@
       fillStroke(ctx);
     });
 
-    // Fargeprikker på ryggen
+    // Fargeprikker
     [[310, 725, 28], [385, 705, 34], [442, 748, 22], [250, 780, 18], [520, 560, 16]].forEach(([x, y, r]) => {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -602,7 +593,7 @@
     ctx.arc(602, 424, 32, 0.25, 2.15);
     ctx.stroke();
 
-    // Dinosaur-egg på bakken
+    // Dinosaur-egg
     ctx.beginPath();
     ctx.ellipse(665, 1015, 48, 62, 0.12, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -628,21 +619,19 @@
 
     setupLineStyle(ctx, 7);
 
-    // Planeter og stjerner i rommet
-    // Saturn øverst til venstre
+    // Saturn
     ctx.beginPath();
     ctx.arc(170, 245, 62, 0, Math.PI * 2);
     fillStroke(ctx);
     ctx.beginPath();
     ctx.ellipse(170, 250, 118, 28, -0.32, 0, Math.PI * 2);
     ctx.stroke();
-    // Tegn øvre halvdel av planeten over ringen for 3D-effekt
     ctx.beginPath();
     ctx.arc(170, 245, 62, Math.PI * 0.92, Math.PI * 2.02);
     ctx.closePath();
     fillStroke(ctx);
 
-    // Måne med kratere øverst til høyre
+    // Måne
     ctx.beginPath();
     ctx.arc(675, 220, 74, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -652,7 +641,7 @@
       fillStroke(ctx);
     });
 
-    // Liten planet nede til venstre
+    // Planeter
     ctx.beginPath();
     ctx.arc(155, 935, 54, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -661,7 +650,6 @@
     ctx.quadraticCurveTo(155, 945, 207, 920);
     ctx.stroke();
 
-    // Planetkant nede til høyre
     ctx.beginPath();
     ctx.arc(735, 1020, 115, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -674,7 +662,7 @@
     drawStar(ctx, 310, 135, 5, 24, 11);
     drawStar(ctx, 545, 125, 5, 20, 9);
 
-    // Ytre flamme
+    // Flammer
     ctx.beginPath();
     ctx.moveTo(355, 790);
     ctx.bezierCurveTo(325, 900, 365, 995, 420, 1045);
@@ -682,7 +670,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Indre flamme
     ctx.beginPath();
     ctx.moveTo(382, 790);
     ctx.bezierCurveTo(368, 865, 392, 930, 420, 965);
@@ -690,7 +677,7 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Rakett-dyse
+    // Dyse + finner + kropp
     ctx.beginPath();
     ctx.moveTo(360, 745);
     ctx.lineTo(480, 745);
@@ -699,7 +686,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Venstre og høyre finne
     ctx.beginPath();
     ctx.moveTo(318, 585);
     ctx.quadraticCurveTo(215, 650, 215, 785);
@@ -714,7 +700,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Rakettkropp
     ctx.beginPath();
     ctx.moveTo(420, 190);
     ctx.bezierCurveTo(535, 290, 558, 520, 510, 750);
@@ -723,7 +708,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Nese-skillelinje og bunnbånd
     ctx.beginPath();
     ctx.moveTo(342, 342);
     ctx.quadraticCurveTo(420, 365, 498, 342);
@@ -734,7 +718,6 @@
     ctx.quadraticCurveTo(420, 700, 519, 682);
     ctx.stroke();
 
-    // Midtfinne
     ctx.beginPath();
     ctx.moveTo(420, 615);
     ctx.quadraticCurveTo(445, 710, 420, 785);
@@ -742,7 +725,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Koøye (vindu)
     ctx.beginPath();
     ctx.arc(420, 495, 76, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -900,6 +882,37 @@
       mix-blend-mode: multiply;
     }
 
+    .fa-confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+    .fa-celebrate-toast {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.92);
+      background: linear-gradient(135deg, #f97316, #ec4899);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 800;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 12px 28px rgba(236, 72, 153, 0.35);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 35;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fa-celebrate-toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
     .fa-dock {
       background: #ffffff;
       border-top: 1px solid #fed7aa;
@@ -913,34 +926,63 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     .fa-tool-btn {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
+      gap: 5px;
+      padding: 7px 12px;
       border-radius: 12px;
       border: 2px solid #e2e8f0;
       background: #f8fafc;
       color: #334155;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.1s, border-color 0.15s, background 0.15s;
     }
+    .fa-tool-btn:active { transform: scale(0.96); }
     .fa-tool-btn.is-active {
       border-color: #f97316;
       background: #fff7ed;
       color: #c2410c;
     }
+    .fa-tool-btn[data-tool="rainbow"].is-active {
+      border-color: #a855f7;
+      background: linear-gradient(135deg, #fff1f2, #fef9c3 45%, #ecfdf5 72%, #eff6ff);
+      color: #7e22ce;
+    }
     .fa-sizes {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      margin-left: 6px;
-      padding-left: 10px;
+      margin-left: 4px;
+      padding-left: 8px;
       border-left: 1px solid #e2e8f0;
+    }
+    .fa-lock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s;
+    }
+    .fa-lock-btn:active { transform: scale(0.96); }
+    .fa-lock-btn.is-active {
+      border-color: #10b981;
+      background: #ecfdf5;
+      color: #047857;
     }
     .fa-fill-mode {
       display: inline-flex;
@@ -969,8 +1011,8 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
     }
     .fa-size-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 2px solid #e2e8f0;
       background: #ffffff;
@@ -1003,13 +1045,16 @@
       border: 3px solid #ffffff;
       box-shadow: 0 0 0 1.5px rgba(15, 23, 42, 0.2);
       cursor: pointer;
-      transition: transform 0.12s;
+      transition: transform 0.12s, opacity 0.15s;
       padding: 0;
     }
     .fa-swatch:hover { transform: scale(1.1); }
     .fa-swatch.is-active {
       transform: scale(1.16);
       box-shadow: 0 0 0 3px #f97316;
+    }
+    .fa-palette.is-dimmed .fa-swatch {
+      opacity: 0.72;
     }
 
     /* Demo-velger kort (brukes i 3. fane på index.html) */
@@ -1059,11 +1104,18 @@
       border-radius: 999px;
     }
 
+    .fa-show-sm { display: none; }
+
     @media (max-width: 640px) {
-      .fa-btn span.fa-hide-sm { display: none; }
+      .fa-btn span.fa-hide-sm,
+      .fa-tool-btn span.fa-hide-sm { display: none; }
+      .fa-show-sm { display: inline; }
+      .fa-tool-btn { padding: 6px 9px; font-size: 12px; gap: 4px; }
       .fa-swatch { width: 32px; height: 32px; }
       .fa-topbar { padding: 8px 10px; }
       .fa-stage { padding: 8px; }
+      .fa-dock { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+      .fa-sizes { margin-left: 0; padding-left: 6px; }
     }
   `;
 
@@ -1073,17 +1125,28 @@
 
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
   let barrierMask = new Uint8Array(W * H);
-  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn, fillModeWrap;
+  let regionMaskCanvas, regionMaskCtx, regionMaskImageData, regionMask32;
+  let strokeCanvas, strokeCtx;
+  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn, fillModeWrap, lockBtn;
+  let paletteEl, confettiCanvas, confettiCtx, celebrateToastEl;
   let saveTimer = null;
+  let sprayTimer = null;
+  let sprayPos = { x: 0, y: 0 };
+  let confettiRaf = null;
+  let celebrateToastTimer = null;
+
   let state = {
     isOpen: false,
     isDemo: false,
     currentDemoId: 'snomann',
     currentStorageKey: null,
     hasHistoryEntry: false,
-    tool: 'fill', // 'fill' | 'brush' | 'eraser'
+    tool: 'fill', // 'fill' | 'brush' | 'spray' | 'rainbow' | 'eraser'
     fillMode: 'sharp',
+    stayInside: true, // Lås pensel/spray/regnbue innenfor feltet der strøket starter
+    regionLocked: false,
     color: PALETTE[0].hex,
+    rainbowHue: 0,
     brushPx: BRUSH_SIZES[1].px,
     drawing: false,
     lastX: 0,
@@ -1170,6 +1233,22 @@
     ];
   }
 
+  function updatePaletteUI() {
+    if (!paletteEl) return;
+    const usesSolidColor = state.tool !== 'eraser' && state.tool !== 'rainbow';
+    paletteEl.classList.toggle('is-dimmed', !usesSolidColor);
+    paletteEl.querySelectorAll('.fa-swatch').forEach((sw) => {
+      sw.classList.toggle('is-active', usesSolidColor && sw.dataset.hex === state.color);
+    });
+  }
+
+  function updateLockBtnUI() {
+    if (!lockBtn) return;
+    lockBtn.classList.toggle('is-active', state.stayInside);
+    lockBtn.setAttribute('aria-pressed', state.stayInside ? 'true' : 'false');
+    lockBtn.textContent = state.stayInside ? '🔒 Innenfor' : '🔓 Fri';
+  }
+
   function ensureMounted() {
     if (overlay) return;
 
@@ -1205,19 +1284,24 @@
           <canvas id="fa-paint-canvas" width="${W}" height="${H}"></canvas>
           <canvas id="fa-line-canvas" width="${W}" height="${H}"></canvas>
         </div>
+        <div id="fa-celebrate-toast" class="fa-celebrate-toast" aria-live="polite"></div>
       </div>
+
+      <canvas id="fa-confetti-canvas" class="fa-confetti-canvas"></canvas>
 
       <div class="fa-dock">
         <div class="fa-tools-row">
           <button type="button" class="fa-tool-btn is-active" data-tool="fill">🪣 Fyll</button>
           <button type="button" class="fa-tool-btn" data-tool="brush">🖌️ Pensel</button>
-          <button type="button" class="fa-tool-btn" data-tool="eraser">🧽 Viskelær</button>
+          <button type="button" class="fa-tool-btn" data-tool="spray">💨 Spray</button>
+          <button type="button" class="fa-tool-btn" data-tool="rainbow">🌈 Regnbue</button>
+          <button type="button" class="fa-tool-btn" data-tool="eraser">🧽 <span class="fa-hide-sm">Viskelær</span><span class="fa-show-sm">Visk</span></button>
           <div class="fa-sizes" id="fa-sizes" style="display:none;"></div>
+          <button type="button" class="fa-lock-btn is-active" id="fa-lock-btn" style="display:none;" aria-pressed="true" title="Hold fargen innenfor strekene i feltet der du starter">🔒 Innenfor</button>
           <div class="fa-fill-mode" id="fa-fill-mode" role="group" aria-label="Fyll-presisjon">
-          <button type="button" class="fa-fill-mode-btn is-active" data-fill-mode="sharp" title="Høy presisjon – best for ferdige ark og rene strektegninger">🎯 Skarp</button>
-          <button type="button" class="fa-fill-mode-btn" data-fill-mode="seal" title="Tetter små åpninger – best for foto-ark og genererte bilder">🛡️ Tett</button>
-        </div>
-
+            <button type="button" class="fa-fill-mode-btn is-active" data-fill-mode="sharp" title="Høy presisjon – best for ferdige ark og rene strektegninger">🎯 Skarp</button>
+            <button type="button" class="fa-fill-mode-btn" data-fill-mode="seal" title="Tetter små åpninger – best for foto-ark og genererte bilder">🛡️ Tett</button>
+          </div>
         </div>
         <div class="fa-palette" id="fa-palette"></div>
       </div>
@@ -1230,21 +1314,46 @@
     paintCtx = paintCanvas.getContext('2d', { willReadFrequently: true });
     lineCtx = lineCanvas.getContext('2d', { willReadFrequently: true });
 
+    // Usynlige hjelpe-canvaser for lynrask "🔒 Innenfor"-klipping
+    regionMaskCanvas = document.createElement('canvas');
+    regionMaskCanvas.width = W;
+    regionMaskCanvas.height = H;
+    regionMaskCtx = regionMaskCanvas.getContext('2d');
+    regionMaskImageData = regionMaskCtx.createImageData(W, H);
+    regionMask32 = new Uint32Array(regionMaskImageData.data.buffer);
+
+    strokeCanvas = document.createElement('canvas');
+    strokeCanvas.width = W;
+    strokeCanvas.height = H;
+    strokeCtx = strokeCanvas.getContext('2d');
+
     undoBtn = overlay.querySelector('#fa-undo-btn');
     demoPillsEl = overlay.querySelector('#fa-demo-pills');
     upsellBtn = overlay.querySelector('#fa-upsell-btn');
     titleBadgeEl = overlay.querySelector('#fa-title-badge');
     sizesWrap = overlay.querySelector('#fa-sizes');
     fillModeWrap = overlay.querySelector('#fa-fill-mode');
+    lockBtn = overlay.querySelector('#fa-lock-btn');
+    paletteEl = overlay.querySelector('#fa-palette');
+    confettiCanvas = overlay.querySelector('#fa-confetti-canvas');
+    confettiCtx = confettiCanvas.getContext('2d');
+    celebrateToastEl = overlay.querySelector('#fa-celebrate-toast');
+
     fillModeWrap.querySelectorAll('[data-fill-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setFillMode(btn.dataset.fillMode));
     });
+
+    lockBtn.addEventListener('click', () => {
+      state.stayInside = !state.stayInside;
+      updateLockBtnUI();
+    });
+    updateLockBtnUI();
+
     stageEl = overlay.querySelector('.fa-stage');
     paperEl = overlay.querySelector('.fa-paper');
     zoomResetBtn = overlay.querySelector('#fa-zoom-reset-btn');
     zoomResetBtn.addEventListener('click', resetZoom);
     stageEl.addEventListener('wheel', onWheelZoom, { passive: false });
-
 
     // Demo-knapper øverst
     DEMOS.forEach((demo) => {
@@ -1273,19 +1382,20 @@
     });
 
     // Fargepalett
-    const paletteEl = overlay.querySelector('#fa-palette');
     PALETTE.forEach((c, idx) => {
       const sw = document.createElement('button');
       sw.type = 'button';
       sw.className = 'fa-swatch' + (idx === 0 ? ' is-active' : '');
+      sw.dataset.hex = c.hex;
       sw.style.background = c.hex;
       sw.title = c.name;
       sw.setAttribute('aria-label', c.name);
       sw.addEventListener('click', () => {
         state.color = c.hex;
-        if (state.tool === 'eraser') setTool('brush');
-        paletteEl.querySelectorAll('.fa-swatch').forEach((s) => s.classList.remove('is-active'));
-        sw.classList.add('is-active');
+        if (state.tool === 'eraser' || state.tool === 'rainbow') {
+          setTool('brush');
+        }
+        updatePaletteUI();
       });
       paletteEl.appendChild(sw);
     });
@@ -1309,7 +1419,7 @@
     paintCanvas.addEventListener('pointerup', onPointerUp);
     paintCanvas.addEventListener('pointercancel', onPointerUp);
 
-    // Escape-tast for å lukke
+    // Tastatursnarveier
     window.addEventListener('keydown', (e) => {
       if (state.isOpen && e.key === 'Escape') close();
       if (state.isOpen && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
@@ -1319,7 +1429,9 @@
     });
   }
 
-    function setTool(tool) {
+  function setTool(tool) {
+    stopSpray();
+    state.regionLocked = false;
     state.tool = tool;
     overlay.querySelectorAll('.fa-tool-btn').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.tool === tool);
@@ -1328,6 +1440,11 @@
     if (fillModeWrap) {
       fillModeWrap.style.display = tool === 'fill' ? 'inline-flex' : 'none';
     }
+    if (lockBtn) {
+      const supportsLock = tool === 'brush' || tool === 'spray' || tool === 'rainbow';
+      lockBtn.style.display = supportsLock ? 'inline-flex' : 'none';
+    }
+    updatePaletteUI();
   }
 
   function setFillMode(mode) {
@@ -1386,6 +1503,354 @@
       x: Math.round(((e.clientX - rect.left) / rect.width) * W),
       y: Math.round(((e.clientY - rect.top) / rect.height) * H)
     };
+  }
+
+  // --- Felt-lås ("🔒 Innenfor") for pensel, spray og regnbue ---
+  function findNearestOpenPixel(startX, startY, maxRadius = 10) {
+    if (!barrierMask[startY * W + startX]) return { x: startX, y: startY };
+    for (let r = 1; r <= maxRadius; r++) {
+      for (let dy = -r; dy <= r; dy++) {
+        const ny = startY + dy;
+        if (ny < 0 || ny >= H) continue;
+        const row = ny * W;
+        for (let dx = -r; dx <= r; dx++) {
+          if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+          const nx = startX + dx;
+          if (nx < 0 || nx >= W) continue;
+          if (!barrierMask[row + nx]) return { x: nx, y: ny };
+        }
+      }
+    }
+    return null;
+  }
+
+  function buildRegionMask(startX, startY) {
+    const seed = findNearestOpenPixel(startX, startY, 10);
+    if (!seed) return false;
+
+    regionMask32.fill(0);
+    const visited = new Uint8Array(W * H);
+    const bleedR = state.fillMode === 'seal' ? 2 : 1;
+
+    function bleedToMask(cx, cy) {
+      const y0 = Math.max(0, cy - bleedR);
+      const y1 = Math.min(H - 1, cy + bleedR);
+      const x0 = Math.max(0, cx - bleedR);
+      const x1 = Math.min(W - 1, cx + bleedR);
+      for (let ny = y0; ny <= y1; ny++) {
+        const nrow = ny * W;
+        for (let nx = x0; nx <= x1; nx++) {
+          const npos = nrow + nx;
+          if (barrierMask[npos]) regionMask32[npos] = 0xffffffff;
+        }
+      }
+    }
+
+    const stack = [seed.x, seed.y];
+    while (stack.length > 0) {
+      const y = stack.pop();
+      const x = stack.pop();
+      const row = y * W;
+      if (visited[row + x] || barrierMask[row + x]) continue;
+
+      let lx = x;
+      while (lx >= 0 && !visited[row + lx] && !barrierMask[row + lx]) lx--;
+      if (lx >= 0 && barrierMask[row + lx]) bleedToMask(lx, y);
+      lx++;
+
+      let rx = x;
+      while (rx < W && !visited[row + rx] && !barrierMask[row + rx]) rx++;
+      if (rx < W && barrierMask[row + rx]) bleedToMask(rx, y);
+      rx--;
+
+      let spanAbove = false;
+      let spanBelow = false;
+
+      for (let cx = lx; cx <= rx; cx++) {
+        const pos = row + cx;
+        visited[pos] = 1;
+        regionMask32[pos] = 0xffffffff;
+
+        if (y > 0) {
+          const upPos = pos - W;
+          if (!visited[upPos] && !barrierMask[upPos]) {
+            if (!spanAbove) {
+              stack.push(cx, y - 1);
+              spanAbove = true;
+            }
+          } else {
+            spanAbove = false;
+            if (barrierMask[upPos]) bleedToMask(cx, y - 1);
+          }
+        }
+
+        if (y < H - 1) {
+          const dnPos = pos + W;
+          if (!visited[dnPos] && !barrierMask[dnPos]) {
+            if (!spanBelow) {
+              stack.push(cx, y + 1);
+              spanBelow = true;
+            }
+          } else {
+            spanBelow = false;
+            if (barrierMask[dnPos]) bleedToMask(cx, y + 1);
+          }
+        }
+      }
+    }
+
+    regionMaskCtx.putImageData(regionMaskImageData, 0, 0);
+    return true;
+  }
+
+  function drawWithOptionalLock(minX, minY, maxX, maxY, pad, drawFn) {
+    if (!state.regionLocked) {
+      drawFn(paintCtx);
+      return;
+    }
+
+    const rx0 = Math.max(0, Math.floor(minX - pad));
+    const ry0 = Math.max(0, Math.floor(minY - pad));
+    const rx1 = Math.min(W, Math.ceil(maxX + pad));
+    const ry1 = Math.min(H, Math.ceil(maxY + pad));
+    const bw = rx1 - rx0;
+    const bh = ry1 - ry0;
+    if (bw <= 0 || bh <= 0) return;
+
+    strokeCtx.clearRect(rx0, ry0, bw, bh);
+    drawFn(strokeCtx);
+    strokeCtx.save();
+    strokeCtx.globalCompositeOperation = 'destination-in';
+    strokeCtx.drawImage(regionMaskCanvas, rx0, ry0, bw, bh, rx0, ry0, bw, bh);
+    strokeCtx.restore();
+    paintCtx.drawImage(strokeCanvas, rx0, ry0, bw, bh, rx0, ry0, bw, bh);
+    strokeCtx.clearRect(rx0, ry0, bw, bh);
+  }
+
+  // --- Sprayboks & Regnbuepensel ---
+  function drawSprayDots(ctx, cx, cy, densityMultiplier = 1) {
+    const radius = state.brushPx * 1.45;
+    const baseDots = Math.max(18, Math.round(state.brushPx * 1.65 * densityMultiplier));
+    const [r, g, b] = hexToRgb(state.color);
+
+    ctx.save();
+    for (let i = 0; i < baseDots; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      // Tettere mot midten, mykere og luftigere mot kanten
+      const dist = radius * Math.pow(Math.random(), 0.72);
+      const px = cx + Math.cos(angle) * dist;
+      const py = cy + Math.sin(angle) * dist;
+      const dotR = 1.1 + Math.random() * (state.brushPx > 30 ? 2.4 : 1.7);
+      const alpha = (0.38 + Math.random() * 0.55) * (1 - (dist / radius) * 0.35);
+
+      ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(px, py, dotR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawSprayCloud(cx, cy, densityMultiplier = 1) {
+    const pad = state.brushPx * 1.45 + 6;
+    drawWithOptionalLock(cx, cy, cx, cy, pad, (ctx) => {
+      drawSprayDots(ctx, cx, cy, densityMultiplier);
+    });
+  }
+
+  function drawSpraySegment(x0, y0, x1, y1) {
+    const dist = Math.hypot(x1 - x0, y1 - y0);
+    const step = Math.max(6, state.brushPx * 0.55);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    const pad = state.brushPx * 1.45 + 6;
+
+    drawWithOptionalLock(
+      Math.min(x0, x1),
+      Math.min(y0, y1),
+      Math.max(x0, x1),
+      Math.max(y0, y1),
+      pad,
+      (ctx) => {
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          drawSprayDots(ctx, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 0.6);
+        }
+      }
+    );
+  }
+
+  function startSpray(x, y) {
+    stopSpray();
+    sprayPos = { x, y };
+    drawSprayCloud(x, y, 1);
+    sprayTimer = setInterval(() => {
+      if (state.drawing && state.tool === 'spray') {
+        drawSprayCloud(sprayPos.x, sprayPos.y, 0.75);
+      }
+    }, 45);
+  }
+
+  function stopSpray() {
+    if (sprayTimer) {
+      clearInterval(sprayTimer);
+      sprayTimer = null;
+    }
+  }
+
+  function drawRainbowDot(x, y) {
+    const r = state.brushPx / 2;
+    drawWithOptionalLock(x, y, x, y, r + 4, (ctx) => {
+      ctx.fillStyle = `hsl(${Math.round(state.rainbowHue)}, 92%, 55%)`;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    state.rainbowHue = (state.rainbowHue + 16) % 360;
+  }
+
+  function drawRainbowSegment(x0, y0, x1, y1) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 0.5) return;
+
+    const step = Math.max(2, state.brushPx * 0.2);
+    const steps = Math.ceil(dist / step);
+    const r = state.brushPx / 2;
+
+    drawWithOptionalLock(
+      Math.min(x0, x1),
+      Math.min(y0, y1),
+      Math.max(x0, x1),
+      Math.max(y0, y1),
+      r + 4,
+      (ctx) => {
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          const px = x0 + dx * t;
+          const py = y0 + dy * t;
+          state.rainbowHue = (state.rainbowHue + (dist / steps) * 0.55) % 360;
+          ctx.fillStyle = `hsl(${Math.round(state.rainbowHue)}, 92%, 55%)`;
+          ctx.beginPath();
+          ctx.arc(px, py, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    );
+  }
+
+  // --- Konfetti-feiring ved lagring ---
+  function stopConfetti() {
+    if (confettiRaf) {
+      cancelAnimationFrame(confettiRaf);
+      confettiRaf = null;
+    }
+    if (confettiCtx && confettiCanvas) {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+  }
+
+  function showCelebrateToast(message) {
+    if (!celebrateToastEl) return;
+    celebrateToastEl.textContent = message;
+    celebrateToastEl.classList.add('is-visible');
+    clearTimeout(celebrateToastTimer);
+    celebrateToastTimer = setTimeout(() => {
+      celebrateToastEl.classList.remove('is-visible');
+    }, 2600);
+  }
+
+  function launchConfetti() {
+    showCelebrateToast('🎉 Flott jobbet! Kunstverket er lagret!');
+
+    if (!confettiCanvas || !confettiCtx) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    stopConfetti();
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const vw = overlay.clientWidth || window.innerWidth;
+    const vh = overlay.clientHeight || window.innerHeight;
+    confettiCanvas.width = Math.round(vw * dpr);
+    confettiCanvas.height = Math.round(vh * dpr);
+    confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const colors = ['#f43f5e', '#f97316', '#facc15', '#22c55e', '#38bdf8', '#a855f7', '#ec4899'];
+    const pieces = [];
+    const count = 115;
+
+    for (let i = 0; i < count; i++) {
+      const fromLeft = i % 3 === 0;
+      const fromRight = i % 3 === 1;
+      const startX = fromLeft
+        ? vw * 0.15 + Math.random() * (vw * 0.2)
+        : fromRight
+          ? vw * 0.65 + Math.random() * (vw * 0.2)
+          : vw * 0.3 + Math.random() * (vw * 0.4);
+      const startY = -10 - Math.random() * 80;
+
+      pieces.push({
+        x: startX,
+        y: startY,
+        vx: (Math.random() - 0.5) * 8,
+        vy: 2.5 + Math.random() * 5.5,
+        size: 6 + Math.random() * 7,
+        color: colors[i % colors.length],
+        shape: i % 4 === 0 ? 'circle' : 'rect',
+        rot: Math.random() * Math.PI * 2,
+        vRot: (Math.random() - 0.5) * 0.24,
+        tilt: Math.random() * Math.PI * 2,
+        vTilt: 0.08 + Math.random() * 0.12
+      });
+    }
+
+    const startTime = performance.now();
+    const duration = 2800;
+
+    function tick(now) {
+      const elapsed = now - startTime;
+      if (elapsed >= duration || !state.isOpen) {
+        stopConfetti();
+        return;
+      }
+
+      confettiCtx.clearRect(0, 0, vw, vh);
+      const fade = elapsed > duration - 700 ? Math.max(0, (duration - elapsed) / 700) : 1;
+
+      for (let i = 0; i < pieces.length; i++) {
+        const p = pieces[i];
+        p.vy += 0.16; // tyngdekraft
+        p.vx *= 0.99;
+        p.x += p.vx + Math.sin(p.tilt) * 0.9;
+        p.y += p.vy;
+        p.rot += p.vRot;
+        p.tilt += p.vTilt;
+
+        if (p.y > vh + 30) continue;
+
+        confettiCtx.save();
+        confettiCtx.globalAlpha = fade;
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate(p.rot);
+        confettiCtx.scale(1, Math.cos(p.tilt));
+        confettiCtx.fillStyle = p.color;
+
+        if (p.shape === 'circle') {
+          confettiCtx.beginPath();
+          confettiCtx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+          confettiCtx.fill();
+        } else {
+          confettiCtx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+        }
+        confettiCtx.restore();
+      }
+
+      confettiRaf = requestAnimationFrame(tick);
+    }
+
+    confettiRaf = requestAnimationFrame(tick);
   }
 
   // --- Zoom & panorering (to-finger på mobil + musehjul på PC) ---
@@ -1460,6 +1925,8 @@
 
     // Andre finger landet -> avbryt eventuell påbegynt strek og gå rett i zoom
     if (activePointers.size === 2) {
+      stopSpray();
+      state.regionLocked = false;
       if (state.drawing) {
         state.drawing = false;
         undo(); // Fjern liten prikk fra finger 1 før finger 2 traff
@@ -1481,16 +1948,38 @@
       return;
     }
 
+    // Aktiver felt-lås ("🔒 Innenfor") for Pensel, Spray og Regnbue
+    if (state.tool !== 'eraser' && state.stayInside) {
+      const ok = buildRegionMask(x, y);
+      if (!ok) return;
+      state.regionLocked = true;
+    } else {
+      state.regionLocked = false;
+    }
+
     pushUndo();
     state.drawing = true;
     state.lastX = x;
     state.lastY = y;
 
+    if (state.tool === 'spray') {
+      startSpray(x, y);
+      return;
+    }
+
+    if (state.tool === 'rainbow') {
+      drawRainbowDot(x, y);
+      return;
+    }
+
     const drawColor = state.tool === 'eraser' ? '#ffffff' : state.color;
-    paintCtx.fillStyle = drawColor;
-    paintCtx.beginPath();
-    paintCtx.arc(x, y, state.brushPx / 2, 0, Math.PI * 2);
-    paintCtx.fill();
+    const r = state.brushPx / 2;
+    drawWithOptionalLock(x, y, x, y, r + 4, (ctx) => {
+      ctx.fillStyle = drawColor;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fill();
+    });
   }
 
   function onPointerMove(e) {
@@ -1528,14 +2017,40 @@
     if (!state.drawing) return;
     const { x, y } = getCanvasCoords(e);
 
-    paintCtx.strokeStyle = state.tool === 'eraser' ? '#ffffff' : state.color;
-    paintCtx.lineWidth = state.brushPx;
-    paintCtx.lineCap = 'round';
-    paintCtx.lineJoin = 'round';
-    paintCtx.beginPath();
-    paintCtx.moveTo(state.lastX, state.lastY);
-    paintCtx.lineTo(x, y);
-    paintCtx.stroke();
+    if (state.tool === 'spray') {
+      sprayPos = { x, y };
+      drawSpraySegment(state.lastX, state.lastY, x, y);
+      state.lastX = x;
+      state.lastY = y;
+      return;
+    }
+
+    if (state.tool === 'rainbow') {
+      drawRainbowSegment(state.lastX, state.lastY, x, y);
+      state.lastX = x;
+      state.lastY = y;
+      return;
+    }
+
+    const drawColor = state.tool === 'eraser' ? '#ffffff' : state.color;
+    const r = state.brushPx / 2;
+    drawWithOptionalLock(
+      Math.min(state.lastX, x),
+      Math.min(state.lastY, y),
+      Math.max(state.lastX, x),
+      Math.max(state.lastY, y),
+      r + 4,
+      (ctx) => {
+        ctx.strokeStyle = drawColor;
+        ctx.lineWidth = state.brushPx;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(state.lastX, state.lastY);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+      }
+    );
 
     state.lastX = x;
     state.lastY = y;
@@ -1548,6 +2063,9 @@
     if (activePointers.size < 2) {
       pinch.active = false;
     }
+
+    stopSpray();
+    state.regionLocked = false;
 
     // Utfør bøttefyll hvis det var et rent enkelttrykk
     if (tapStart && tapStart.id === e.pointerId) {
@@ -1570,12 +2088,11 @@
     }
   }
 
-
-   // =========================================================================
+  // =========================================================================
   // 4. USYNLIG TETTE-MASKE & HURTIG BØTTEFYLL
   // =========================================================================
 
-   function buildBarrierMask(closeRadius = 0, threshold = 185) {
+  function buildBarrierMask(closeRadius = 0, threshold = 185) {
     const lineImg = lineCtx.getImageData(0, 0, W, H);
     const lData = lineImg.data;
     const raw = new Uint8Array(W * H);
@@ -1652,7 +2169,6 @@
     barrierMask = out;
   }
 
-  
   function floodFill(startX, startY, hexColor) {
     const paintImg = paintCtx.getImageData(0, 0, W, H);
     const pData = paintImg.data;
@@ -1789,7 +2305,7 @@
     restoreDraft(state.currentStorageKey);
   }
 
-    function loadCustomImage(imageSrc, title) {
+  function loadCustomImage(imageSrc, title) {
     state.isDemo = false;
     demoPillsEl.style.display = 'none';
     titleBadgeEl.textContent = title || 'Ditt fargeark';
@@ -1797,6 +2313,7 @@
     upsellBtn.style.display = 'none';
 
     resetPaintLayer();
+    resetZoom();
     lineCtx.fillStyle = '#ffffff';
     lineCtx.fillRect(0, 0, W, H);
 
@@ -1853,7 +2370,7 @@
       // 2. Skaler det beskårne motivet opp så det fyller arket pent
       const padX = 24;
       const padTop = 24;
-      const padBottom = 38; // Litt plass nederst til "Lagd på fargeark.no"
+      const padBottom = 38; // Litt plass nederst til "Laget på fargeark.no"
       const maxW = W - padX * 2;
       const maxH = H - padTop - padBottom;
       const scale = Math.min(maxW / sw, maxH / sh);
@@ -1885,7 +2402,6 @@
     };
     img.src = imageSrc;
   }
-
 
   // =========================================================================
   // 6. EKSPORT MED DISKRET "fargeark.no"-SIGNATUR & UTSKRIFT
@@ -1963,7 +2479,6 @@
     return out.toDataURL('image/png');
   }
 
-
   function saveImage() {
     const url = renderCompositeDataUrl();
     const a = document.createElement('a');
@@ -1972,6 +2487,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+    launchConfetti();
   }
 
   function printImage() {
@@ -2013,6 +2529,10 @@
   function close(fromPopState = false) {
     if (!overlay || !state.isOpen) return;
 
+    stopSpray();
+    stopConfetti();
+    state.regionLocked = false;
+
     // Lagre umiddelbart hvis det ligger en ventende endring
     if (saveTimer) {
       clearTimeout(saveTimer);
@@ -2032,7 +2552,6 @@
     }
   }
 
-
   function handleUpsell() {
     close();
     if (typeof state.onCreateOwn === 'function') {
@@ -2043,7 +2562,6 @@
       window.FargeleggerConfig.onCreateOwn();
       return;
     }
-    // Standard fallback: klikk på "Fra tekst / idé"-fanen hvis den finnes
     const textTab = document.querySelector('[data-fargelegger-create-target]');
     if (textTab) {
       textTab.click();
@@ -2086,7 +2604,7 @@
       el.appendChild(card);
     });
   }
-  
+
   function checkHash() {
     if (window.location.hash === '#fargelegg') {
       history.replaceState(null, '', window.location.pathname + window.location.search);
@@ -2099,7 +2617,6 @@
       close(true);
     }
   });
-
 
   window.Fargelegger = {
     open(imageSrc, options = {}) {
