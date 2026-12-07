@@ -1004,6 +1004,25 @@
         Merk om angrerett: Kredittkoden gir umiddelbar tilgang til digitalt fargeleggingsinnhold som leveres på forespørsel. Ved kjøp og bruk av koden samtykker du til at leveringen starter umiddelbart og at lovbestemt angrerett bortfaller.
       </p>
     </section>
+    
+    <!-- OFTE STILTE SPØRSMÅL (SEO & hjelp) -->
+    <section class="themed-card rounded-3xl p-5 sm:p-6 border space-y-3 transition-all" aria-label="Ofte stilte spørsmål">
+      <h2 class="font-display text-lg font-extrabold themed-text-main">Ofte stilte spørsmål om fargeleggingsark</h2>
+      <div class="space-y-2 text-xs sm:text-sm themed-text-muted">
+        <details class="themed-subcard rounded-2xl border px-4 py-3">
+          <summary class="cursor-pointer font-bold themed-text-main select-none">Kan barna fargelegge gratis på nett og nettbrett?</summary>
+          <p class="mt-2 leading-relaxed">Ja! Under fanen <strong>🎨 Gratis</strong> kan barn fargelegge rett på mobil, iPad eller PC uten innlogging, reklame eller nedlasting av app. Tegningene lagres automatisk i nettleseren mens dere holder på.</p>
+        </details>
+        <details class="themed-subcard rounded-2xl border px-4 py-3">
+          <summary class="cursor-pointer font-bold themed-text-main select-none">Hvordan lager jeg fargeleggingsark av egne bilder?</summary>
+          <p class="mt-2 leading-relaxed">Velg <strong>Fra bilde</strong>, last opp et foto av for eksempel familien, kjæledyret eller en favorittleke, og velg vanskelighetsgrad (3–5 år, 6–9 år eller detaljert). På få sekunder får du et rent A4-fargeleggingsark til utskrift eller digital fargelegging.</p>
+        </details>
+        <details class="themed-subcard rounded-2xl border px-4 py-3">
+          <summary class="cursor-pointer font-bold themed-text-main select-none">Passer arkene til utskrift i vanlig A4-format?</summary>
+          <p class="mt-2 leading-relaxed">Alle fargeleggingsark lages med skarpe, svarte konturer på helt hvit bakgrunn og kan skrives ut direkte i stående eller liggende A4, eller lagres som PNG-fil for bruk i barnehage, skole, SFO og hjemme.</p>
+        </details>
+      </div>
+    </section>
 
   </main>
 
@@ -1972,6 +1991,72 @@
       }
     });
 
+      // --- Legg til diskret svart-hvitt logo + signatur på nedlastede ark ---
+    function buildSignedPng(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const footerH = Math.max(36, Math.round(img.width * 0.042));
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width;
+          canvas.height = img.height + footerH;
+          const ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+
+          const label = 'Laget på fargeark.no';
+          const fontSize = Math.max(14, Math.round(img.width * 0.019));
+          const marginX = Math.round(img.width * 0.035);
+          const cy = img.height + footerH / 2;
+
+          ctx.save();
+          ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+          ctx.fillStyle = '#475569';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, canvas.width - marginX, cy);
+
+          const textW = ctx.measureText(label).width;
+          const iconSize = Math.round(fontSize * 0.95);
+          const iconX = canvas.width - marginX - textW - iconSize * 0.85;
+
+          ctx.translate(iconX, cy);
+          ctx.rotate(-Math.PI / 4);
+          const w = iconSize * 0.38;
+          const h = iconSize * 0.92;
+          ctx.strokeStyle = '#475569';
+          ctx.fillStyle = '#475569';
+          ctx.lineWidth = Math.max(1.4, iconSize * 0.1);
+          ctx.lineJoin = 'round';
+          ctx.lineCap = 'round';
+          ctx.strokeRect(-w / 2, -h / 2, w, h * 0.68);
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, -h / 2 + h * 0.18);
+          ctx.lineTo(w / 2, -h / 2 + h * 0.18);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-w / 2, h * 0.18);
+          ctx.lineTo(0, h * 0.5);
+          ctx.lineTo(w / 2, h * 0.18);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(-w * 0.25, h * 0.34);
+          ctx.lineTo(0, h * 0.5);
+          ctx.lineTo(w * 0.25, h * 0.34);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
     // --- A4-UTSKRIFT ---
     els.printBtn.addEventListener('click', () => {
       if (!state.currentResultUrl) return;
@@ -1991,16 +2076,32 @@
               @page { size: A4 ${orientation}; margin: 8mm; }
               html, body {
                 margin: 0; padding: 0; width: 100%; height: 100%;
-                background: #FFFFFF; display: flex; align-items: center; justify-content: center;
+                background: #FFFFFF; display: flex; flex-direction: column;
+                align-items: center; justify-content: space-between;
+                font-family: system-ui, -apple-system, sans-serif;
+              }
+              .sheet-wrap {
+                flex: 1; min-height: 0; width: 100%;
+                display: flex; align-items: center; justify-content: center;
               }
               img {
-                max-width: 100%; max-height: 98vh; width: auto; height: auto;
+                max-width: 100%; max-height: 92vh; width: auto; height: auto;
                 object-fit: contain; display: block;
+              }
+              .sig {
+                width: 100%; display: flex; align-items: center; justify-content: flex-end;
+                gap: 6px; padding-top: 4mm; color: #475569; font-size: 11px; font-weight: 600;
               }
             </style>
           </head>
           <body>
-            <img id="sheet" src="${state.currentResultUrl}" alt="Fargeleggingsark" />
+            <div class="sheet-wrap">
+              <img id="sheet" src="${state.currentResultUrl}" alt="Fargeleggingsark" />
+            </div>
+            <div class="sig">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#475569" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+              <span>Laget på fargeark.no</span>
+            </div>
             <script>
               const img = document.getElementById('sheet');
               function triggerPrint() {
@@ -2022,16 +2123,18 @@
     });
 
     // --- Nedlasting som PNG ---
-    els.downloadBtn.addEventListener('click', () => {
+    els.downloadBtn.addEventListener('click', async () => {
       if (!state.currentResultUrl) return;
+      const signedUrl = await buildSignedPng(state.currentResultUrl);
       const link = document.createElement('a');
       const timestamp = new Date().toISOString().slice(0, 10);
-      link.href = state.currentResultUrl;
+      link.href = signedUrl;
       link.download = `fargeleggingsark-${state.profile}-${timestamp}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     });
+
 
     // --- Lokal historikk (Mine siste ark) ---
     function loadHistory() {
@@ -2091,8 +2194,14 @@
         `;
         card.addEventListener('click', () => {
           displayResult(item.dataUrl, item.rewrittenPrompt || null);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          const previewSection = els.stateResult.closest('section');
+          if (previewSection) {
+            const headerH = document.querySelector('header')?.offsetHeight || 110;
+            const y = previewSection.getBoundingClientRect().top + window.scrollY - headerH - 12;
+            window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+          }
         });
+
         els.historyGrid.appendChild(card);
       });
     }
