@@ -106,13 +106,41 @@
       --btn-shadow: 0 10px 24px -5px rgba(244, 63, 94, 0.4);
       --btn-print: #6366F1;
       --btn-print-hover: #4F46E5;
-      --paper-bg: #FFFFFF;
+      --paper-bg: rgba(30, 41, 59, 0.92);
       --privacy-bg: rgba(6, 78, 59, 0.35);
       --privacy-border: rgba(52, 211, 153, 0.35);
       --privacy-text: #A7F3D0;
       --drop-bg: rgba(15, 23, 42, 0.65);
       --drop-border: #475569;
     }
+
+    [data-theme="dark"] .paper-sheet {
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+    }
+    [data-theme="dark"] #state-empty p,
+    [data-theme="dark"] #state-loading p {
+      color: var(--text-muted);
+    }
+    [data-theme="dark"] #state-empty h2,
+    [data-theme="dark"] #state-empty h3,
+    [data-theme="dark"] #state-empty strong,
+    [data-theme="dark"] #state-empty .font-bold,
+    [data-theme="dark"] #state-empty .font-extrabold,
+    [data-theme="dark"] #state-loading h2,
+    [data-theme="dark"] #state-loading h3,
+    [data-theme="dark"] #state-loading .font-bold,
+    [data-theme="dark"] #state-loading .font-extrabold {
+      color: var(--text-main);
+    }
+    [data-theme="dark"] #state-empty > div:first-child {
+      background-color: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(251, 146, 60, 0.28);
+    }
+    [data-theme="dark"] .paper-sheet img {
+      background-color: #FFFFFF;
+    }
+
     
     /* =========================================================
        GRUNNSTILER & TEMAKLASSER
@@ -337,7 +365,7 @@
   </header>
 
   <!-- HOVEDINNHOLD -->
-  <main class="no-print flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 flex flex-col gap-6">
 
     <!-- MELDINGSBANNER -->
     <div id="toast-container" class="hidden rounded-2xl p-4 border shadow-sm transition-all" role="alert">
