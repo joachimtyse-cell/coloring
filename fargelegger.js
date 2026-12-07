@@ -1319,9 +1319,12 @@
     });
   }
 
-  function setTool(tool) {
-    // ... eksisterende kode i setTool (state.tool, aktiv knapp, sizesWrap osv.) beholdes her ...
-
+    function setTool(tool) {
+    state.tool = tool;
+    overlay.querySelectorAll('.fa-tool-btn').forEach((b) => {
+      b.classList.toggle('is-active', b.dataset.tool === tool);
+    });
+    sizesWrap.style.display = tool === 'fill' ? 'none' : 'inline-flex';
     if (fillModeWrap) {
       fillModeWrap.style.display = tool === 'fill' ? 'inline-flex' : 'none';
     }
@@ -1341,12 +1344,6 @@
         buildBarrierMask(0, 185);
       }
     }
-  }
-    state.tool = tool;
-    overlay.querySelectorAll('.fa-tool-btn').forEach((b) => {
-      b.classList.toggle('is-active', b.dataset.tool === tool);
-    });
-    sizesWrap.style.display = tool === 'fill' ? 'none' : 'inline-flex';
   }
 
   function resetPaintLayer() {
