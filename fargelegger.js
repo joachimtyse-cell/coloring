@@ -1652,32 +1652,7 @@
     barrierMask = out;
   }
 
-    // Separabel 2-pass utvidelse (horisontal + vertikal) som tetter små AI-glipper
-    const temp = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) {
-      const row = y * W;
-      for (let x = 0; x < W; x++) {
-        if (!raw[row + x]) continue;
-        const x0 = Math.max(0, x - dilateRadius);
-        const x1 = Math.min(W - 1, x + dilateRadius);
-        for (let nx = x0; nx <= x1; nx++) temp[row + nx] = 1;
-      }
-    }
-
-    const out = new Uint8Array(W * H);
-    for (let y = 0; y < H; y++) {
-      const row = y * W;
-      for (let x = 0; x < W; x++) {
-        if (!temp[row + x]) continue;
-        const y0 = Math.max(0, y - dilateRadius);
-        const y1 = Math.min(H - 1, y + dilateRadius);
-        for (let ny = y0; ny <= y1; ny++) out[ny * W + x] = 1;
-      }
-    }
-
-    barrierMask = out;
-  }
-
+  
   function floodFill(startX, startY, hexColor) {
     const paintImg = paintCtx.getImageData(0, 0, W, H);
     const pData = paintImg.data;
