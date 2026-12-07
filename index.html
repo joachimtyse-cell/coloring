@@ -28,18 +28,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
-    /* =========================================================
-       TEMA-VARIABLER FOR DE 4 ALDERS-/TEMAFANENE
+       /* =========================================================
+       TEMA-VARIABLER: LYS & MØRK (STYRES AV LYS / MØRK / SYSTEM)
        ========================================================= */
     :root,
-    [data-theme="all"] {
+    [data-theme="light"] {
       --font-display: 'Inter', sans-serif;
       --bg-page: #FFFBF5;
       --bg-gradient: radial-gradient(circle at 10% 10%, rgba(255, 228, 214, 0.65) 0%, transparent 45%),
                      radial-gradient(circle at 90% 15%, rgba(224, 231, 255, 0.65) 0%, transparent 45%),
                      radial-gradient(circle at 50% 90%, rgba(254, 243, 199, 0.55) 0%, transparent 50%),
                      #FFFBF5;
-      --header-bg: rgba(255, 251, 245, 0.9);
+      --header-bg: rgba(255, 251, 245, 0.92);
       --header-border: rgba(254, 215, 170, 0.75);
       --card-bg: rgba(255, 255, 255, 0.95);
       --card-border: rgba(254, 215, 170, 0.8);
@@ -73,60 +73,17 @@
       --drop-border: #FECDD3;
     }
 
-    /* SMÅBARN 3–5 — Regnbue & Eventyr-pastell */
-    [data-theme="toddler"] {
-      --font-display: 'Fredoka', 'Inter', sans-serif;
-      --bg-page: #FFF0F7;
-      --bg-gradient: radial-gradient(circle at 10% 15%, rgba(251, 207, 232, 0.8) 0%, transparent 48%),
-                     radial-gradient(circle at 90% 15%, rgba(186, 230, 253, 0.8) 0%, transparent 48%),
-                     radial-gradient(circle at 50% 85%, rgba(233, 213, 255, 0.8) 0%, transparent 50%),
-                     #FFF0F7;
-      --header-bg: rgba(255, 245, 250, 0.9);
-      --header-border: rgba(249, 168, 212, 0.65);
-      --card-bg: rgba(255, 255, 255, 0.92);
-      --card-border: rgba(244, 114, 182, 0.35);
-      --card-shadow: 0 14px 34px -8px rgba(244, 114, 182, 0.22);
-      --text-main: #4A1D4D;
-      --text-muted: #864C8C;
-      --input-bg: #FFF7FB;
-      --input-border: #FBCFE8;
-      --tab-track-bg: #FCE7F3;
-      --tab-active-bg: #FFFFFF;
-      --tab-active-text: #DB2777;
-      --accent-1: #F472B6;
-      --accent-2: #A855F7;
-      --accent-soft: #FCE7F3;
-      --accent-border: #F472B6;
-      --accent-text: #BE185D;
-      --chip-bg: #FFF5FA;
-      --chip-border: #FBCFE8;
-      --chip-text: #6B21A8;
-      --chip-hover-bg: #E0F2FE;
-      --chip-hover-text: #0369A1;
-      --btn-primary: linear-gradient(135deg, #F472B6, #C084FC, #38BDF8);
-      --btn-shadow: 0 10px 24px -5px rgba(244, 114, 182, 0.5);
-      --btn-print: #A855F7;
-      --btn-print-hover: #9333EA;
-      --paper-bg: #FFFFFF;
-      --privacy-bg: rgba(224, 242, 254, 0.75);
-      --privacy-border: #BAE6FD;
-      --privacy-text: #075985;
-      --drop-bg: rgba(252, 231, 243, 0.55);
-      --drop-border: #F9A8D4;
-    }
-
-    /* BARN 6–9 — Action, Sport & Spill */
-    [data-theme="kids"] {
+    [data-theme="dark"] {
       --font-display: 'Inter', sans-serif;
       --bg-page: #0F172A;
-      --bg-gradient: radial-gradient(circle at 15% 10%, rgba(34, 197, 94, 0.18) 0%, transparent 45%),
-                     radial-gradient(circle at 85% 20%, rgba(14, 165, 233, 0.2) 0%, transparent 45%),
-                     radial-gradient(circle at 50% 95%, rgba(132, 204, 22, 0.14) 0%, transparent 50%),
+      --bg-gradient: radial-gradient(circle at 12% 10%, rgba(244, 63, 94, 0.14) 0%, transparent 45%),
+                     radial-gradient(circle at 88% 18%, rgba(249, 115, 22, 0.14) 0%, transparent 45%),
+                     radial-gradient(circle at 50% 95%, rgba(99, 102, 241, 0.12) 0%, transparent 50%),
                      #0F172A;
-      --header-bg: rgba(15, 23, 42, 0.9);
+      --header-bg: rgba(15, 23, 42, 0.92);
       --header-border: rgba(51, 65, 85, 0.9);
       --card-bg: rgba(30, 41, 59, 0.92);
-      --card-border: rgba(71, 85, 105, 0.8);
+      --card-border: rgba(71, 85, 105, 0.75);
       --card-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.55);
       --text-main: #F8FAFC;
       --text-muted: #94A3B8;
@@ -134,71 +91,29 @@
       --input-border: #334155;
       --tab-track-bg: #0F172A;
       --tab-active-bg: #1E293B;
-      --tab-active-text: #4ADE80;
-      --accent-1: #22C55E;
-      --accent-2: #0EA5E9;
-      --accent-soft: rgba(34, 197, 94, 0.16);
-      --accent-border: #4ADE80;
-      --accent-text: #86EFAC;
+      --tab-active-text: #FB923C;
+      --accent-1: #F43F5E;
+      --accent-2: #F97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --accent-border: #FB923C;
+      --accent-text: #FDBA74;
       --chip-bg: #0F172A;
       --chip-border: #334155;
       --chip-text: #E2E8F0;
-      --chip-hover-bg: rgba(34, 197, 94, 0.2);
-      --chip-hover-text: #86EFAC;
-      --btn-primary: linear-gradient(135deg, #22C55E, #0EA5E9);
-      --btn-shadow: 0 10px 24px -5px rgba(34, 197, 94, 0.4);
-      --btn-print: #0EA5E9;
-      --btn-print-hover: #0284C7;
+      --chip-hover-bg: rgba(249, 115, 22, 0.2);
+      --chip-hover-text: #FDBA74;
+      --btn-primary: linear-gradient(135deg, #F43F5E, #F97316);
+      --btn-shadow: 0 10px 24px -5px rgba(244, 63, 94, 0.4);
+      --btn-print: #6366F1;
+      --btn-print-hover: #4F46E5;
       --paper-bg: #FFFFFF;
-      --privacy-bg: rgba(15, 23, 42, 0.75);
-      --privacy-border: rgba(34, 197, 94, 0.35);
-      --privacy-text: #86EFAC;
+      --privacy-bg: rgba(6, 78, 59, 0.35);
+      --privacy-border: rgba(52, 211, 153, 0.35);
+      --privacy-text: #A7F3D0;
       --drop-bg: rgba(15, 23, 42, 0.65);
       --drop-border: #475569;
     }
-
-    /* UNGDOM / VOKSEN — Kreativt Detalj-studio */
-    [data-theme="teen"] {
-      --font-display: 'Fredoka', 'Inter', sans-serif;
-      --bg-page: #0B090D;
-      --bg-gradient: radial-gradient(circle at 12% 10%, rgba(255, 46, 136, 0.24) 0%, transparent 45%),
-                     radial-gradient(circle at 88% 18%, rgba(255, 92, 168, 0.18) 0%, transparent 45%),
-                     radial-gradient(circle at 50% 95%, rgba(190, 24, 93, 0.2) 0%, transparent 50%),
-                     #0B090D;
-      --header-bg: rgba(11, 9, 13, 0.92);
-      --header-border: rgba(255, 46, 136, 0.28);
-      --card-bg: rgba(22, 17, 26, 0.92);
-      --card-border: rgba(255, 46, 136, 0.3);
-      --card-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.75), 0 0 24px -8px rgba(255, 46, 136, 0.22);
-      --text-main: #FFFFFF;
-      --text-muted: #D4B8C7;
-      --input-bg: #0F0B12;
-      --input-border: rgba(255, 92, 168, 0.32);
-      --tab-track-bg: #0F0B12;
-      --tab-active-bg: #241729;
-      --tab-active-text: #FF5CA8;
-      --accent-1: #FF2E88;
-      --accent-2: #FF5CA8;
-      --accent-soft: rgba(255, 46, 136, 0.18);
-      --accent-border: #FF5CA8;
-      --accent-text: #FF85C0;
-      --chip-bg: #120D16;
-      --chip-border: rgba(255, 92, 168, 0.32);
-      --chip-text: #FCE7F3;
-      --chip-hover-bg: rgba(255, 46, 136, 0.24);
-      --chip-hover-text: #FFFFFF;
-      --btn-primary: linear-gradient(135deg, #FF2E88, #FF5CA8);
-      --btn-shadow: 0 10px 28px -5px rgba(255, 46, 136, 0.6);
-      --btn-print: #FF2E88;
-      --btn-print-hover: #E11D74;
-      --paper-bg: #FFFFFF;
-      --privacy-bg: rgba(255, 46, 136, 0.12);
-      --privacy-border: rgba(255, 92, 168, 0.35);
-      --privacy-text: #FBCFE8;
-      --drop-bg: rgba(15, 11, 18, 0.75);
-      --drop-border: rgba(255, 92, 168, 0.4);
-    }
-
+    
     /* =========================================================
        GRUNNSTILER & TEMAKLASSER
        ========================================================= */
@@ -370,33 +285,38 @@
     }
   </style>
 </head>
-<body data-theme="all" class="min-h-screen flex flex-col antialiased">
+<body data-theme="light" class="min-h-screen flex flex-col antialiased">
 
-  <!-- TOPPMENY -->
+   <!-- TOPPMENY -->
   <header class="no-print sticky top-0 z-30 backdrop-blur-md themed-header border-b transition-colors duration-300">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <!-- Logo & Dynamisk Tittel -->
-           <!-- Logo & Dynamisk Tittel -->
+      <!-- Logo & Tittel -->
       <a href="/" id="brand-home-link" class="flex items-center gap-3 min-w-0 group cursor-pointer" title="Til toppen av fargeark.no">
-        <div id="brand-icon-wrap" class="w-11 h-11 rounded-2xl themed-btn-primary text-white flex items-center justify-center shrink-0 text-xl transition-all group-hover:scale-105">
+        <div id="brand-icon-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl themed-btn-primary text-white flex items-center justify-center shrink-0 text-xl transition-all group-hover:scale-105">
           🎨
         </div>
         <div class="min-w-0">
-          <h1 id="brand-title" class="font-display text-lg sm:text-xl font-extrabold tracking-tight themed-text-main leading-tight truncate">
+          <h1 id="brand-title" class="font-display text-base sm:text-xl font-extrabold tracking-tight themed-text-main leading-tight truncate">
             Fargeleggingsverkstedet
           </h1>
-          <p id="brand-subtitle" class="text-xs sm:text-sm themed-text-muted font-medium truncate">
+          <p id="brand-subtitle" class="text-[11px] sm:text-sm themed-text-muted font-medium truncate">
             Lag egne A4-fargeleggingsark av bilder & ideer
           </p>
         </div>
       </a>
 
-
-      <!-- Saldo & Kjøp-knapp -->
+      <!-- Tema, Saldo & Kjøp-knapp -->
       <div class="flex items-center gap-2 shrink-0">
+        <!-- Lys / Mørk / System -->
+        <div class="inline-flex items-center p-1 rounded-2xl themed-tab-track border" id="theme-switcher" role="group" aria-label="Velg lys eller mørk modus">
+          <button type="button" data-theme-mode="light" class="theme-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs sm:text-sm transition-all" title="Lyst tema" aria-label="Lyst tema">☀️</button>
+          <button type="button" data-theme-mode="dark" class="theme-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs sm:text-sm transition-all" title="Mørkt tema" aria-label="Mørkt tema">🌙</button>
+          <button type="button" data-theme-mode="system" class="theme-btn w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs sm:text-sm transition-all" title="Følg systemet" aria-label="Følg systemet">💻</button>
+        </div>
+
         <div
           id="header-credit-badge"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl themed-card border text-xs font-bold themed-text-main"
+          class="hidden md:inline-flex items-center gap-1.5 px-3 py-2 rounded-2xl themed-card border text-xs font-bold themed-text-main"
           title="Gjenværende fargeleggingsark på aktiv kode"
         >
           <span id="credit-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
@@ -406,33 +326,12 @@
         <a
           id="header-buy-btn"
           href="#pakker"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl themed-btn-primary text-white text-xs sm:text-sm font-extrabold hover:brightness-105 transition-all active:scale-95 whitespace-nowrap"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-2xl themed-btn-primary text-white text-xs sm:text-sm font-extrabold hover:brightness-105 transition-all active:scale-95 whitespace-nowrap"
         >
           <span>🎟️</span>
-          <span>Kjøp ark (fra 29 kr)</span>
+          <span class="sm:hidden">Kjøp ark</span>
+          <span class="hidden sm:inline">Kjøp ark (fra 29 kr)</span>
         </a>
-      </div>
-    </div>
-
-    <!-- ALDERS- OG TEMAFANER -->
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-3 pt-1">
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" id="profile-switcher" role="group" aria-label="Velg aldersgruppe og tema">
-        <button type="button" data-profile="all" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
-          <span>🎨</span>
-          <span>Alle</span>
-        </button>
-        <button type="button" data-profile="toddler" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
-          <span>🦄</span>
-          <span>Småbarn 3–5</span>
-        </button>
-        <button type="button" data-profile="kids" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
-          <span>⚡</span>
-          <span>Barn 6–9</span>
-        </button>
-        <button type="button" data-profile="teen" class="profile-btn flex items-center gap-2 px-4 py-2 rounded-2xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all active:scale-95">
-          <span>✨</span>
-          <span>Ungdom / Voksen</span>
-        </button>
       </div>
     </div>
   </header>
@@ -509,22 +408,22 @@
     </section>
 
     <!-- HOVEDGRID (5 kol kontroller, 7 kol papir-forhåndsvisning) -->
-    <div id="creator-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+    <div id="creator-workspace" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:items-stretch">
 
       <!-- VENSTRE KOLONNE: Kontroller -->
       <section class="lg:col-span-5 themed-card rounded-3xl p-5 sm:p-6 border space-y-6 transition-all duration-300">
 
-        <!-- Faner: Fra bilde / Fra tekst / Gratis -->
+               <!-- Faner: Fra bilde / Fra tekst / Gratis -->
         <div class="grid grid-cols-3 p-1.5 themed-tab-track rounded-2xl border gap-1" role="tablist">
           <button
             id="tab-image"
             type="button"
             role="tab"
             aria-selected="true"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold transition-all"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all"
           >
             <svg class="w-4 h-4 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375 375 0 11-.75 0 .375.375 0 01.75 0z" />
             </svg>
             <span>Fra bilde</span>
           </button>
@@ -534,7 +433,7 @@
             role="tab"
             aria-selected="false"
             data-fargelegger-create-target
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all"
           >
             <svg class="w-4 h-4 shrink-0 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
@@ -546,7 +445,7 @@
             type="button"
             role="tab"
             aria-selected="false"
-            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold transition-all"
+            class="flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all"
           >
             <span>🎨 Gratis</span>
           </button>
@@ -775,7 +674,7 @@
 
       <!-- HØYRE KOLONNE: Papir-forhåndsvisning & Resultat -->
       <section class="lg:col-span-7 flex flex-col items-center space-y-4">
-        <div class="w-full paper-sheet rounded-3xl p-4 sm:p-6 min-h-[420px] sm:min-h-[540px] flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="w-full flex-1 paper-sheet rounded-3xl p-4 sm:p-6 min-h-[420px] sm:min-h-[540px] flex flex-col items-center justify-center relative overflow-hidden">
 
           <!-- Tom tilstand (alltid sentrert) -->
           <div id="state-empty" class="text-center max-w-sm mx-auto space-y-4 py-8 flex flex-col items-center justify-center">
@@ -1097,10 +996,10 @@
     const MAX_EXTRA_LENGTH = 200;
     const MAX_CODE_LENGTH = 40;
 
-    // --- Lagringsnøkler i nettleseren ---
+     // --- Lagringsnøkler i nettleseren ---
     const STORAGE_KEY_CODE = 'coloring_pub_credit_code';
-    const STORAGE_KEY_PROFILE = 'coloring_pub_profile';
-    const STORAGE_KEY_PROMPTS = 'coloring_pub_profile_prompts';
+    const STORAGE_KEY_THEME = 'coloring_pub_theme_mode';
+    const STORAGE_KEY_TEXT_PROMPT = 'coloring_pub_text_prompt';
     const STORAGE_KEY_HISTORY = 'coloring_pub_recent_sheets';
     const MAX_HISTORY_ITEMS = 8;
 
@@ -1110,37 +1009,10 @@
       60: { name: 'Storpakke', sheets: 60, price: '99 kr' }
     };
 
-    // --- De 4 originale alders- og temafanene ---
-    const PROFILES = {
-      all: {
-        id: 'all',
-        icon: '🎨',
-        label: 'Alle',
-        title: 'Fargeleggingsverkstedet',
-        subtitle: 'Lag egne A4-fargeleggingsark av bilder & ideer',
-        emptyTitle: 'Klar for å tegne!',
-        ideasHeading: 'Populære hurtigforslag',
-        defaultDifficulty: 'medium',
-        defaultStyle: 'classic',
-        ideas: [
-          { emoji: '⛄', text: 'Vintermotiv med glad snømann' },
-          { emoji: '🦖', text: 'Dinosaur på skateboard' },
-          { emoji: '🐱', text: 'Søt kattunge med garnnøste' },
-          { emoji: '🚀', text: 'Romskip i verdensrommet' },
-          { emoji: '🦄', text: 'Enhjørning ved et eventyrslott' },
-          { emoji: '⚽', text: 'Fotballspiller som scorer mål' }
-        ]
-      },
-      toddler: {
-        id: 'toddler',
-        icon: '🦄',
-        label: 'Småbarn 3–5',
-        title: 'Fargeleggingsverkstedet • 3–5 år',
-        subtitle: 'Store, enkle former & tykke streker for de minste ✨',
-        emptyTitle: 'Klar for fargelegging?',
-        ideasHeading: 'Enkle eventyr-ideer (3–5 år)',
-        defaultDifficulty: 'simple',
-        defaultStyle: 'kawaii',
+    // --- Hurtigforslag koblet direkte til valgt vanskelighetsgrad ---
+    const DIFFICULTY_IDEAS = {
+      simple: {
+        heading: 'Enkle ideer (3–5 år)',
         ideas: [
           { emoji: '🌈', text: 'Søt enhjørning på en regnbue' },
           { emoji: '🐶', text: 'Liten valp med ballonger' },
@@ -1150,35 +1022,19 @@
           { emoji: '🐻', text: 'Bamse som spiser honning' }
         ]
       },
-      kids: {
-        id: 'kids',
-        icon: '⚡',
-        label: 'Barn 6–9',
-        title: 'Fargeleggingsverkstedet • 6–9 år',
-        subtitle: 'Sport, action, dyr & kule eventyr ⚡',
-        emptyTitle: 'Klar for et nytt motiv?',
-        ideasHeading: 'Morsomme ideer (6–9 år)',
-        defaultDifficulty: 'medium',
-        defaultStyle: 'cartoon',
+      medium: {
+        heading: 'Morsomme ideer (6–9 år)',
         ideas: [
-          { emoji: '⚽', text: 'Fotballspiller som scorer med brassespark' },
-          { emoji: '🧱', text: 'Blokk-figur som hopper gjennom en hinderløype' },
+          { emoji: '⛄', text: 'Vintermotiv med glad snømann' },
+          { emoji: '🦖', text: 'Dinosaur på skateboard' },
+          { emoji: '⚽', text: 'Fotballspiller som scorer mål' },
           { emoji: '🐉', text: 'Vennlig drage som flyr over fjell' },
-          { emoji: '🧤', text: 'Keeper som redder straffe i krysset' },
-          { emoji: '🏎️', text: 'Racerbil på svingete bane' },
-          { emoji: '🏆', text: 'Stor pokal med lyn og stjerner' }
+          { emoji: '🚀', text: 'Romskip i verdensrommet' },
+          { emoji: '🏎️', text: 'Racerbil på svingete bane' }
         ]
       },
-      teen: {
-        id: 'teen',
-        icon: '✨',
-        label: 'Ungdom / Voksen',
-        title: 'Fargeleggingsverkstedet • 10+ / Voksen',
-        subtitle: 'Detaljerte illustrasjoner, mote, natur & kreativt studio ✨',
-        emptyTitle: 'Klar for detaljerte streker?',
-        ideasHeading: 'Detaljerte ideer (10+ / Voksen)',
-        defaultDifficulty: 'detailed',
-        defaultStyle: 'kawaii',
+      detailed: {
+        heading: 'Detaljerte ideer (10+ / Voksen)',
         ideas: [
           { emoji: '🎤', text: 'Popstjerne på konsertscene med lyskastere' },
           { emoji: '🧋', text: 'Kawaii boba-te og koselig kafébord' },
@@ -1270,19 +1126,6 @@
       } catch {}
     }
 
-    function loadProfilePrompts() {
-      const defaults = { all: '', toddler: '', kids: '', teen: '' };
-      try {
-        const raw = safeStorageGet(STORAGE_KEY_PROMPTS, '');
-        return raw ? { ...defaults, ...JSON.parse(raw) } : defaults;
-      } catch {
-        return defaults;
-      }
-    }
-
-    function saveProfilePrompts(promptsObj) {
-      safeStorageSet(STORAGE_KEY_PROMPTS, JSON.stringify(promptsObj));
-    }
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1294,8 +1137,7 @@
 
     // --- Applikasjonstilstand ---
     const state = {
-      profile: 'all',
-      profilePrompts: loadProfilePrompts(),
+      themeMode: safeStorageGet(STORAGE_KEY_THEME, 'system') || 'system',
       creditCode: safeStorageGet(STORAGE_KEY_CODE, ''),
       credits: null,
       activeTab: 'image',
@@ -1319,7 +1161,7 @@
       emptyTitle: document.getElementById('empty-title'),
       ideasHeading: document.getElementById('ideas-heading'),
       ideaChipsContainer: document.getElementById('idea-chips'),
-      profileBtns: document.querySelectorAll('.profile-btn'),
+      themeBtns: document.querySelectorAll('.theme-btn'),
       creditCodeInput: document.getElementById('credit-code-input'),
       checkCodeBtn: document.getElementById('check-code-btn'),
       copyCodeBtn: document.getElementById('copy-code-btn'),
@@ -1439,10 +1281,10 @@
     }
 
     els.textPrompt.addEventListener('input', () => {
-      state.profilePrompts[state.profile] = els.textPrompt.value;
-      saveProfilePrompts(state.profilePrompts);
+      safeStorageSet(STORAGE_KEY_TEXT_PROMPT, els.textPrompt.value);
       updateCharCounters();
     });
+
 
     els.imageExtraPrompt.addEventListener('input', updateCharCounters);
 
@@ -1464,8 +1306,47 @@
       }
     }
 
+   // --- Smart kodeformatering (TYSE5099 -> TYSE-5099 -> ARK-TYSE-5099) ---
+    function formatCreditCodeInput(raw) {
+      const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 11);
+      if (!clean) return '';
+      if (clean.startsWith('ARK')) {
+        const rest = clean.slice(3);
+        if (!rest) return clean;
+        if (rest.length <= 4) return `ARK-${rest}`;
+        return `ARK-${rest.slice(0, 4)}-${rest.slice(4, 8)}`;
+      }
+      if (clean.length <= 4) return clean;
+      return `${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+    }
+
+    function normalizeCreditCode(raw) {
+      const clean = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!clean) return '';
+      if (clean.startsWith('ARK') && clean.length > 3) {
+        const rest = clean.slice(3);
+        return rest.length > 4
+          ? `ARK-${rest.slice(0, 4)}-${rest.slice(4, 8)}`
+          : `ARK-${rest}`;
+      }
+      if (clean.length === 8) {
+        return `ARK-${clean.slice(0, 4)}-${clean.slice(4, 8)}`;
+      }
+      return String(raw || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, MAX_CODE_LENGTH);
+    }
+
+    els.creditCodeInput.addEventListener('input', () => {
+      const formatted = formatCreditCodeInput(els.creditCodeInput.value);
+      if (els.creditCodeInput.value !== formatted) {
+        els.creditCodeInput.value = formatted;
+      }
+    });
+
     async function verifyCreditCode(rawCode, silent = false) {
-      const code = String(rawCode || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, MAX_CODE_LENGTH);
+      const code = normalizeCreditCode(rawCode);
+      if (code && els.creditCodeInput.value !== code) {
+        els.creditCodeInput.value = code;
+      }
       if (!code) {
         state.creditCode = '';
         state.credits = null;
@@ -1581,47 +1462,62 @@
       showToast(`Betalingen registreres fortsatt. Last inn siden på nytt om noen sekunder, eller kontakt ${SUPPORT_EMAIL}.`, 'info');
     }
 
-    // --- Aldersfane & Tema-styring ---
+     // --- Lys / Mørk / System-tema & dynamiske ideer ---
     const optionUpdaters = {};
+    const systemDarkMedia = window.matchMedia('(prefers-color-scheme: dark)');
 
-    function applyProfile(profileId, saveToStorage = true, notify = false) {
-      if (state.profile && els.textPrompt) {
-        state.profilePrompts[state.profile] = els.textPrompt.value;
-        saveProfilePrompts(state.profilePrompts);
+    function applyTheme(mode, saveToStorage = true) {
+      const validMode = ['light', 'dark', 'system'].includes(mode) ? mode : 'system';
+      state.themeMode = validMode;
+      const effective = validMode === 'system'
+        ? (systemDarkMedia.matches ? 'dark' : 'light')
+        : validMode;
+
+      document.body.setAttribute('data-theme', effective);
+      const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeColorMeta) {
+        themeColorMeta.setAttribute('content', effective === 'dark' ? '#0F172A' : '#f97316');
       }
 
-      const profile = PROFILES[profileId] || PROFILES.all;
-      state.profile = profile.id;
-
-      // Bytt hele sidens tema-variabler
-      document.body.setAttribute('data-theme', profile.id);
-
-      els.brandIconWrap.textContent = profile.icon;
-      els.brandTitle.textContent = profile.title;
-      els.brandSubtitle.textContent = profile.subtitle;
-      els.emptyIcon.textContent = profile.icon;
-      els.emptyTitle.textContent = profile.emptyTitle;
-      els.ideasHeading.textContent = profile.ideasHeading;
-
-      els.textPrompt.value = state.profilePrompts[profile.id] || '';
-      updateCharCounters();
-
-      els.profileBtns.forEach(btn => {
-        const isActive = btn.dataset.profile === profile.id;
-        if (isActive) {
-          btn.style.backgroundImage = 'var(--btn-primary)';
-          btn.style.backgroundColor = 'transparent';
-          btn.style.color = '#FFFFFF';
-          btn.style.borderColor = 'transparent';
-          btn.style.boxShadow = 'var(--btn-shadow)';
-        } else {
-          btn.style.backgroundImage = 'none';
-          btn.style.backgroundColor = 'var(--card-bg)';
-          btn.style.color = 'var(--text-main)';
-          btn.style.borderColor = 'var(--card-border)';
-          btn.style.boxShadow = 'none';
-        }
+      els.themeBtns.forEach((btn) => {
+        const isActive = btn.dataset.themeMode === validMode;
+        btn.style.backgroundColor = isActive ? 'var(--tab-active-bg)' : 'transparent';
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.style.opacity = isActive ? '1' : '0.6';
       });
+
+      if (saveToStorage) {
+        safeStorageSet(STORAGE_KEY_THEME, validMode);
+      }
+    }
+
+    els.themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyTheme(btn.dataset.themeMode, true));
+    });
+    systemDarkMedia.addEventListener('change', () => {
+      if (state.themeMode === 'system') applyTheme('system', false);
+    });
+
+    function renderIdeasForDifficulty() {
+      const pack = DIFFICULTY_IDEAS[state.difficulty] || DIFFICULTY_IDEAS.medium;
+      els.ideasHeading.textContent = pack.heading;
+      els.ideaChipsContainer.innerHTML = '';
+
+      pack.ideas.forEach((idea) => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'themed-chip px-3 py-1.5 rounded-full border text-xs font-semibold transition-all active:scale-95';
+        chip.textContent = `${idea.emoji} ${idea.text}`;
+        chip.addEventListener('click', () => {
+          els.textPrompt.value = idea.text;
+          safeStorageSet(STORAGE_KEY_TEXT_PROMPT, idea.text);
+          updateCharCounters();
+          els.textPrompt.focus();
+        });
+        els.ideaChipsContainer.appendChild(chip);
+      });
+    }
+
 
       els.ideaChipsContainer.innerHTML = '';
       profile.ideas.forEach(idea => {
@@ -1745,6 +1641,7 @@
       buttons.forEach(btn => {
         btn.addEventListener('click', () => {
           state[stateKey] = btn.dataset.value;
+          if (stateKey === 'difficulty') renderIdeasForDifficulty();
           updateUI();
         });
       });
@@ -1899,7 +1796,7 @@
         switchTab(state.lastGenerateTab || 'text');
       }
 
-      const typedCode = els.creditCodeInput.value.trim().toUpperCase().replace(/\s+/g, '').slice(0, MAX_CODE_LENGTH);
+      const typedCode = normalizeCreditCode(els.creditCodeInput.value);
       const activeCode = typedCode || state.creditCode;
 
       if (!activeCode) {
@@ -2129,7 +2026,7 @@
       const link = document.createElement('a');
       const timestamp = new Date().toISOString().slice(0, 10);
       link.href = signedUrl;
-      link.download = `fargeleggingsark-${state.profile}-${timestamp}.png`;
+      link.download = `fargeleggingsark-${state.difficulty}-${timestamp}.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -2268,14 +2165,14 @@
             els.imageExtraPrompt.value = btn.dataset.prompt || '';
           } else {
             els.textPrompt.value = btn.dataset.prompt || '';
-            state.profilePrompts[state.profile] = els.textPrompt.value;
-            saveProfilePrompts(state.profilePrompts);
+            safeStorageSet(STORAGE_KEY_TEXT_PROMPT, els.textPrompt.value);
           }
 
           state.difficulty = btn.dataset.difficulty || 'medium';
           state.style = btn.dataset.style || 'classic';
           if (optionUpdaters.difficulty) optionUpdaters.difficulty();
           if (optionUpdaters.style) optionUpdaters.style();
+          renderIdeasForDifficulty()
           updateCharCounters();
 
           document.getElementById('creator-workspace')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2420,8 +2317,10 @@
     });
 
     // --- Initialisering ---
-    const savedProfile = safeStorageGet(STORAGE_KEY_PROFILE, 'all') || 'all';
-    applyProfile(savedProfile, false, false);
+    applyTheme(state.themeMode, false);
+    els.textPrompt.value = safeStorageGet(STORAGE_KEY_TEXT_PROMPT, '');
+    renderIdeasForDifficulty();
+    updateTabStyles();
     renderCarousel();
     renderHistory();
     updateCreditUI();
