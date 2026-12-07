@@ -1,13 +1,14 @@
 /**
- * Fargelegger for fargeark.no (v2.1)
+ * Fargelegger for fargeark.no (v3.0)
  * Frittstående fullskjerm-fargelegging med:
+ * - Kategori-galleri (🎄 Jul, 🐾 Dyr, 🦄 Eventyr, 🚀 Rom & Fart) med PNG-støtte + innebygde fallbacks
+ * - ⭐ Stjerner & levende fargelagt forhåndsvisning på kortene via IndexedDB
  * - To-lags multiply (svarte streker holder seg alltid skarpe)
  * - Hurtig scanline-bøttefyll med Skarp / Tett-modus (morfologisk lukking)
  * - Pensel, Sprayboks, Regnbuepensel og Viskelær med 3 størrelser
  * - "🔒 Innenfor"-lås som holder pensel, spray og regnbue inne i valgt felt per strøk
  * - Konfetti-feiring ved lagring av kunstverk
- * - Autolagring i IndexedDB + pinch-to-zoom og musehjul-zoom
- * - 4 innebygde gratis-motiver (0 kr i API-kostnad)
+ * - Pinch-to-zoom, musehjul-zoom & lokal autolagring i IndexedDB
  * - Diskret svart-hvitt blyantlogo + "Laget på fargeark.no" ved lagring og utskrift
  * - Støtte for direkte lenke: https://fargeark.no/#fargelegg
  */
@@ -44,7 +45,7 @@
   ];
 
   // =========================================================================
-  // 1. INNEBYGDE GRATIS-MOTIVER (rene, lukkede strektegninger for bøttefyll)
+  // 1. INNEBYGDE FALLBACK-TEGNINGER & KATEGORI-KATALOG
   // =========================================================================
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -131,7 +132,7 @@
     ctx.restore();
   }
 
-  // Motiv 1: Snømann i vinterland
+  // Fallback 1: Snømann i vinterland
   function drawSnowman(ctx) {
     drawFrame(ctx);
     ctx.save();
@@ -140,7 +141,6 @@
 
     setupLineStyle(ctx, 7);
 
-    // Bakgrunnsbakker
     ctx.beginPath();
     ctx.moveTo(20, 885);
     ctx.quadraticCurveTo(230, 815, 440, 865);
@@ -150,14 +150,12 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Skyer og stjerner
     drawCloud(ctx, 165, 155, 0.95);
     drawCloud(ctx, 660, 175, 0.85);
     drawStar(ctx, 355, 130, 5, 28, 13);
     drawStar(ctx, 515, 115, 5, 22, 10);
     drawStar(ctx, 135, 310, 5, 20, 9);
 
-    // Juletre til høyre
     roundRect(ctx, 650, 800, 44, 115, 8);
     fillStroke(ctx);
 
@@ -176,14 +174,12 @@
     });
     drawStar(ctx, 672, 525, 5, 34, 15);
 
-    // Julekuler på treet
     [[645, 775], [705, 760], [675, 690], [642, 665], [698, 615]].forEach(([x, y]) => {
       ctx.beginPath();
       ctx.arc(x, y, 14, 0, Math.PI * 2);
       fillStroke(ctx);
     });
 
-    // Gavepakke til venstre
     roundRect(ctx, 90, 855, 132, 122, 12);
     fillStroke(ctx);
     roundRect(ctx, 82, 830, 148, 34, 10);
@@ -191,7 +187,6 @@
     ctx.beginPath();
     ctx.rect(144, 830, 24, 147);
     fillStroke(ctx);
-    // Sløyfe
     ctx.beginPath();
     ctx.ellipse(130, 814, 24, 14, -0.35, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -202,7 +197,6 @@
     ctx.arc(156, 824, 11, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Snømann - armer med votter
     ctx.beginPath();
     ctx.moveTo(295, 595);
     ctx.lineTo(185, 535);
@@ -231,7 +225,6 @@
     ctx.ellipse(584, 495, 12, 16, -0.3, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Snømann-kropp (3 kuler)
     ctx.beginPath();
     ctx.arc(395, 835, 152, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -240,25 +233,21 @@
     ctx.arc(395, 610, 112, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Knapper
     [575, 625, 675].forEach((y) => {
       ctx.beginPath();
       ctx.arc(395, y, 14, 0, Math.PI * 2);
       fillStroke(ctx);
     });
 
-    // Hode
     ctx.beginPath();
     ctx.arc(395, 425, 84, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Skjerf
     roundRect(ctx, 435, 488, 42, 125, 16);
     fillStroke(ctx);
     roundRect(ctx, 312, 482, 166, 38, 18);
     fillStroke(ctx);
 
-    // Ansikt
     ctx.beginPath();
     ctx.arc(365, 405, 10, 0, Math.PI * 2);
     fillStroke(ctx, '#111827');
@@ -266,7 +255,6 @@
     ctx.arc(425, 405, 10, 0, Math.PI * 2);
     fillStroke(ctx, '#111827');
 
-    // Gulrotnese
     ctx.beginPath();
     ctx.moveTo(395, 418);
     ctx.lineTo(485, 434);
@@ -274,14 +262,12 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Smil
     [[-34, 456], [-18, 466], [0, 470], [18, 466], [34, 456]].forEach(([dx, y]) => {
       ctx.beginPath();
       ctx.arc(395 + dx, y, 5.5, 0, Math.PI * 2);
       fillStroke(ctx, '#111827');
     });
 
-    // Flosshatt
     roundRect(ctx, 290, 336, 210, 26, 13);
     fillStroke(ctx);
     roundRect(ctx, 328, 206, 134, 132, 16);
@@ -296,7 +282,7 @@
     ctx.stroke();
   }
 
-  // Motiv 2: Magisk enhjørning
+  // Fallback 2: Magisk enhjørning
   function drawUnicorn(ctx) {
     drawFrame(ctx);
     ctx.save();
@@ -305,7 +291,6 @@
 
     setupLineStyle(ctx, 7);
 
-    // Regnbue (5 tydelige bånd)
     const radii = [360, 322, 284, 246, 208, 170];
     for (let i = 0; i < radii.length - 1; i++) {
       ctx.beginPath();
@@ -315,11 +300,9 @@
       fillStroke(ctx);
     }
 
-    // Skyer ved enden av regnbuen
     drawCloud(ctx, 135, 790, 1.15);
     drawCloud(ctx, 705, 790, 1.15);
 
-    // Gressbakke
     ctx.beginPath();
     ctx.moveTo(20, 965);
     ctx.quadraticCurveTo(420, 910, 820, 965);
@@ -328,14 +311,12 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Stjerner og hjerter på himmelen
     drawStar(ctx, 145, 165, 5, 36, 16);
     drawStar(ctx, 695, 160, 5, 34, 15);
     drawStar(ctx, 255, 295, 5, 22, 10);
     drawHeart(ctx, 605, 290, 0.9);
     drawHeart(ctx, 155, 370, 0.7);
 
-    // Hale
     ctx.beginPath();
     ctx.moveTo(275, 715);
     ctx.bezierCurveTo(165, 675, 135, 795, 195, 865);
@@ -350,7 +331,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Bakre bein
     roundRect(ctx, 330, 810, 44, 155, 18);
     fillStroke(ctx);
     ctx.beginPath();
@@ -363,7 +343,6 @@
     ctx.rect(510, 922, 44, 42);
     fillStroke(ctx);
 
-    // Fremre bein
     roundRect(ctx, 275, 815, 48, 165, 20);
     fillStroke(ctx);
     ctx.beginPath();
@@ -376,7 +355,6 @@
     ctx.rect(465, 935, 48, 45);
     fillStroke(ctx);
 
-    // Kropp + hals
     ctx.beginPath();
     ctx.ellipse(395, 755, 145, 92, 0, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -391,7 +369,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Man
     [
       [472, 540, 405, 545, 412, 602, 468, 598],
       [464, 598, 392, 610, 404, 665, 458, 658],
@@ -404,7 +381,6 @@
       fillStroke(ctx);
     });
 
-    // Horn
     ctx.beginPath();
     ctx.moveTo(572, 455);
     ctx.lineTo(652, 315);
@@ -418,7 +394,6 @@
     ctx.lineTo(641, 398);
     ctx.stroke();
 
-    // Øre
     ctx.beginPath();
     ctx.moveTo(505, 472);
     ctx.quadraticCurveTo(492, 395, 542, 418);
@@ -426,7 +401,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Hode + mule + pannelugg
     ctx.beginPath();
     ctx.ellipse(575, 520, 96, 72, 0.16, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -442,7 +416,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Øye, nesebor og smil
     ctx.beginPath();
     ctx.arc(578, 505, 16, 0, Math.PI * 2);
     fillStroke(ctx, '#111827');
@@ -458,7 +431,6 @@
     ctx.arc(638, 558, 18, 0.2, 2.2);
     ctx.stroke();
 
-    // Blomster på bakken
     [[165, 1045], [665, 1030]].forEach(([fx, fy]) => {
       for (let a = 0; a < 5; a++) {
         const ang = (a * Math.PI * 2) / 5;
@@ -477,7 +449,7 @@
     ctx.stroke();
   }
 
-  // Motiv 3: Glad dinosaur
+  // Fallback 3: Glad dinosaur
   function drawDinosaur(ctx) {
     drawFrame(ctx);
     ctx.save();
@@ -486,7 +458,6 @@
 
     setupLineStyle(ctx, 7);
 
-    // Sol
     for (let i = 0; i < 8; i++) {
       const a = (i * Math.PI) / 4;
       ctx.beginPath();
@@ -500,11 +471,9 @@
     ctx.arc(155, 165, 62, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Skyer
     drawCloud(ctx, 410, 145, 0.9);
     drawCloud(ctx, 680, 185, 0.8);
 
-    // Vulkan
     ctx.beginPath();
     ctx.moveTo(565, 920);
     ctx.lineTo(660, 560);
@@ -526,7 +495,6 @@
     drawCloud(ctx, 695, 480, 0.65);
     drawCloud(ctx, 730, 385, 0.5);
 
-    // Bakke + busk
     ctx.beginPath();
     ctx.moveTo(20, 925);
     ctx.quadraticCurveTo(420, 880, 820, 930);
@@ -537,13 +505,11 @@
 
     drawCloud(ctx, 135, 915, 1.15);
 
-    // Bakre bein
     roundRect(ctx, 305, 810, 62, 150, 22);
     fillStroke(ctx);
     roundRect(ctx, 455, 810, 62, 150, 22);
     fillStroke(ctx);
 
-    // Kropp og hals
     ctx.beginPath();
     ctx.moveTo(105, 845);
     ctx.quadraticCurveTo(185, 845, 225, 765);
@@ -557,7 +523,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Fremre bein + tær
     roundRect(ctx, 255, 815, 66, 165, 24);
     fillStroke(ctx);
     roundRect(ctx, 418, 815, 66, 165, 24);
@@ -570,14 +535,12 @@
       fillStroke(ctx);
     });
 
-    // Fargeprikker
     [[310, 725, 28], [385, 705, 34], [442, 748, 22], [250, 780, 18], [520, 560, 16]].forEach(([x, y, r]) => {
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
       fillStroke(ctx);
     });
 
-    // Ansikt
     ctx.beginPath();
     ctx.arc(576, 395, 15, 0, Math.PI * 2);
     fillStroke(ctx, '#111827');
@@ -593,7 +556,6 @@
     ctx.arc(602, 424, 32, 0.25, 2.15);
     ctx.stroke();
 
-    // Dinosaur-egg
     ctx.beginPath();
     ctx.ellipse(665, 1015, 48, 62, 0.12, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -610,7 +572,7 @@
     ctx.stroke();
   }
 
-  // Motiv 4: Romrakett
+  // Fallback 4: Romrakett
   function drawRocket(ctx) {
     drawFrame(ctx);
     ctx.save();
@@ -619,7 +581,6 @@
 
     setupLineStyle(ctx, 7);
 
-    // Saturn
     ctx.beginPath();
     ctx.arc(170, 245, 62, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -631,7 +592,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Måne
     ctx.beginPath();
     ctx.arc(675, 220, 74, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -641,7 +601,6 @@
       fillStroke(ctx);
     });
 
-    // Planeter
     ctx.beginPath();
     ctx.arc(155, 935, 54, 0, Math.PI * 2);
     fillStroke(ctx);
@@ -654,7 +613,6 @@
     ctx.arc(735, 1020, 115, 0, Math.PI * 2);
     fillStroke(ctx);
 
-    // Stjerner
     drawStar(ctx, 685, 520, 5, 34, 15);
     drawStar(ctx, 145, 545, 5, 30, 13);
     drawStar(ctx, 220, 725, 5, 22, 10);
@@ -662,7 +620,6 @@
     drawStar(ctx, 310, 135, 5, 24, 11);
     drawStar(ctx, 545, 125, 5, 20, 9);
 
-    // Flammer
     ctx.beginPath();
     ctx.moveTo(355, 790);
     ctx.bezierCurveTo(325, 900, 365, 995, 420, 1045);
@@ -677,7 +634,6 @@
     ctx.closePath();
     fillStroke(ctx);
 
-    // Dyse + finner + kropp
     ctx.beginPath();
     ctx.moveTo(360, 745);
     ctx.lineTo(480, 745);
@@ -738,15 +694,44 @@
     ctx.stroke();
   }
 
+  // --- Kategorier & motivkatalog ---
+  // Legg PNG-ene i mappen /demos/ i repoet. Motiver uten opplastet PNG skjules
+  // automatisk (de 4 med "draw" faller pent tilbake til innebygd tegning).
+  const CATEGORIES = [
+    { id: 'jul', label: '🎄 Jul' },
+    { id: 'dyr', label: '🐾 Dyr' },
+    { id: 'eventyr', label: '🦄 Eventyr' },
+    { id: 'romfart', label: '🚀 Rom & Fart' }
+  ];
+
   const DEMOS = [
-    { id: 'snomann', title: 'Snømann', tag: 'Vinter', draw: drawSnowman },
-    { id: 'enhjorning', title: 'Enhjørning', tag: 'Magi', draw: drawUnicorn },
-    { id: 'dinosaur', title: 'Dinosaur', tag: 'Eventyr', draw: drawDinosaur },
-    { id: 'rakett', title: 'Romrakett', tag: 'Verdensrommet', draw: drawRocket }
+    // 🎄 Jul
+    { id: 'snomann', category: 'jul', title: 'Snømann', src: 'demos/jul-snomann.png', draw: drawSnowman },
+    { id: 'julenisse', category: 'jul', title: 'Julenisse', src: 'demos/jul-nisse.png' },
+    { id: 'juletre', category: 'jul', title: 'Juletre', src: 'demos/jul-tre.png' },
+    { id: 'reinsdyr', category: 'jul', title: 'Reinsdyr', src: 'demos/jul-reinsdyr.png' },
+
+    // 🐾 Dyr
+    { id: 'dinosaur', category: 'dyr', title: 'Dinosaur', src: 'demos/dyr-dinosaur.png', draw: drawDinosaur },
+    { id: 'kattunge', category: 'dyr', title: 'Kattunge', src: 'demos/dyr-kattunge.png' },
+    { id: 'valp', category: 'dyr', title: 'Hundevalp', src: 'demos/dyr-valp.png' },
+    { id: 'panda', category: 'dyr', title: 'Panda', src: 'demos/dyr-panda.png' },
+
+    // 🦄 Eventyr
+    { id: 'enhjorning', category: 'eventyr', title: 'Enhjørning', src: 'demos/eventyr-enhjorning.png', draw: drawUnicorn },
+    { id: 'drage', category: 'eventyr', title: 'Drage', src: 'demos/eventyr-drage.png' },
+    { id: 'slott', category: 'eventyr', title: 'Eventyrslott', src: 'demos/eventyr-slott.png' },
+    { id: 'havfrue', category: 'eventyr', title: 'Havfrue', src: 'demos/eventyr-havfrue.png' },
+
+    // 🚀 Rom & Fart
+    { id: 'rakett', category: 'romfart', title: 'Romrakett', src: 'demos/rom-rakett.png', draw: drawRocket },
+    { id: 'brannbil', category: 'romfart', title: 'Brannbil', src: 'demos/fart-brannbil.png' },
+    { id: 'gravemaskin', category: 'romfart', title: 'Gravemaskin', src: 'demos/fart-gravemaskin.png' },
+    { id: 'racerbil', category: 'romfart', title: 'Racerbil', src: 'demos/fart-racerbil.png' }
   ];
 
   // =========================================================================
-  // 2. STYLES & DOM FOR FULLSKJERM-OVERLAY + DEMO-KORT
+  // 2. STYLES & DOM FOR FULLSKJERM-OVERLAY + KATEGORI-GALLERI
   // =========================================================================
 
   const CSS = `
@@ -812,6 +797,24 @@
     }
     .fa-btn-upsell:hover { background: #ffedd5; }
 
+    .fa-demo-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .fa-cat-select {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #fdba74;
+      background: #fff7ed;
+      color: #9a3412;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
     .fa-demo-pills {
       display: flex;
       align-items: center;
@@ -829,6 +832,9 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
     .fa-demo-pill.is-active {
       background: #f97316;
@@ -1057,51 +1063,190 @@
       opacity: 0.72;
     }
 
-    /* Demo-velger kort (brukes i 3. fane på index.html) */
+    /* =====================================================================
+       KATEGORI-GALLERI I "🎨 GRATIS"-FANEN PÅ INDEX.HTML
+       ===================================================================== */
+    .fa-picker-root {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .fa-picker-header {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fa-cat-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fa-cat-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1.5px solid #fed7aa;
+      background: #fff7ed;
+      color: #7c2d12;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+    .fa-cat-btn:hover {
+      background: #ffedd5;
+      border-color: #fb923c;
+    }
+    .fa-cat-btn:active { transform: scale(0.97); }
+    .fa-cat-btn.is-active {
+      background: linear-gradient(135deg, #f43f5e, #f97316);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.28);
+    }
+    .fa-star-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #fef9c3;
+      border: 1px solid #fde047;
+      color: #854d0e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
     .fa-demo-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
     }
     .fa-demo-card {
+      position: relative;
       background: #ffffff;
       border: 1.5px solid #fed7aa;
       border-radius: 16px;
-      padding: 10px;
+      padding: 9px;
       text-align: center;
       cursor: pointer;
       transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .fa-demo-card:hover {
       transform: translateY(-2px);
       border-color: #f97316;
       box-shadow: 0 8px 20px rgba(249, 115, 22, 0.14);
     }
-    .fa-demo-thumb {
+    .fa-demo-card.is-starred {
+      border-color: #facc15;
+    }
+    .fa-demo-thumb-wrap {
+      position: relative;
       width: 100%;
       aspect-ratio: 840 / 1188;
       border-radius: 10px;
       background: #ffffff;
       border: 1px solid #f1f5f9;
+      overflow: hidden;
+    }
+    .fa-demo-paint-preview {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
+    }
+    .fa-demo-thumb {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      mix-blend-mode: multiply;
+    }
+    .fa-demo-star-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 3;
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      box-shadow: 0 3px 8px rgba(245, 158, 11, 0.4);
+      line-height: 1.2;
     }
     .fa-demo-card-title {
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14px;
       color: #1e293b;
+      line-height: 1.2;
     }
     .fa-demo-card-badge {
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 11.5px;
+      font-weight: 700;
       color: #ea580c;
       background: #fff7ed;
-      padding: 3px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
+    }
+    .fa-demo-card.is-starred .fa-demo-card-badge {
+      color: #a16207;
+      background: #fef9c3;
+    }
+
+    /* Mørk modus-tilpasning for galleriet på index.html */
+    [data-theme="dark"] .fa-cat-btn {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .fa-cat-btn:hover {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: #fb923c;
+      color: #fdba74;
+    }
+    [data-theme="dark"] .fa-cat-btn.is-active {
+      background: linear-gradient(135deg, #f43f5e, #f97316);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .fa-star-summary {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde047;
+    }
+    [data-theme="dark"] .fa-demo-card {
+      background: #0f172a;
+      border-color: #334155;
+    }
+    [data-theme="dark"] .fa-demo-card:hover {
+      border-color: #fb923c;
+    }
+    [data-theme="dark"] .fa-demo-card.is-starred {
+      border-color: #facc15;
+    }
+    [data-theme="dark"] .fa-demo-card-title {
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .fa-demo-card-badge {
+      background: rgba(249, 115, 22, 0.18);
+      color: #fdba74;
+    }
+    [data-theme="dark"] .fa-demo-card.is-starred .fa-demo-card-badge {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fde047;
     }
 
     .fa-show-sm { display: none; }
@@ -1116,6 +1261,8 @@
       .fa-stage { padding: 8px; }
       .fa-dock { padding: 8px 10px calc(8px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
       .fa-sizes { margin-left: 0; padding-left: 6px; }
+      .fa-cat-select { font-size: 12px; padding: 5px 8px; }
+      .fa-demo-pill { font-size: 12px; padding: 5px 10px; }
     }
   `;
 
@@ -1127,19 +1274,27 @@
   let barrierMask = new Uint8Array(W * H);
   let regionMaskCanvas, regionMaskCtx, regionMaskImageData, regionMask32;
   let strokeCanvas, strokeCtx;
-  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn, fillModeWrap, lockBtn;
+  let undoBtn, demoNavEl, catSelectEl, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn, fillModeWrap, lockBtn;
   let paletteEl, confettiCanvas, confettiCtx, celebrateToastEl;
+  let pickerContainer = null;
+
   let saveTimer = null;
   let sprayTimer = null;
   let sprayPos = { x: 0, y: 0 };
   let confettiRaf = null;
   let celebrateToastTimer = null;
 
+  // Mellomlager for tilgjengelige PNG-er og lagrede utkast/stjerner
+  const availabilityCache = new Map(); // demoId -> 'png' | 'vector' | 'missing'
+  const demoDraftMeta = new Map();     // demoId -> { dataUrl, hasPaint, saved }
+
   let state = {
     isOpen: false,
     isDemo: false,
-    currentDemoId: 'snomann',
+    currentCategory: CATEGORIES[0].id,
+    currentDemoId: DEMOS[0].id,
     currentStorageKey: null,
+    loadToken: 0,
     hasHistoryEntry: false,
     tool: 'fill', // 'fill' | 'brush' | 'spray' | 'rainbow' | 'eraser'
     fillMode: 'sharp',
@@ -1155,7 +1310,7 @@
     onCreateOwn: null
   };
 
-  // --- Lokal autolagring i IndexedDB (uhell-sikring) ---
+  // --- Lokal autolagring i IndexedDB (uhell-sikring + stjernestatus) ---
   const DB_NAME = 'fargeark_drafts_v1';
   const STORE_NAME = 'drafts';
 
@@ -1184,14 +1339,44 @@
     return 'custom:' + len + ':' + (h >>> 0).toString(36);
   }
 
-  async function saveDraftNow() {
+  function detectHasPaint() {
+    if (!paintCtx) return false;
+    try {
+      const data = paintCtx.getImageData(0, 0, W, H).data;
+      let colored = 0;
+      for (let i = 0; i < data.length; i += 64) {
+        if (data[i] < 245 || data[i + 1] < 245 || data[i + 2] < 245) {
+          colored++;
+          if (colored >= 20) return true;
+        }
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  async function saveDraftNow(markSaved = false) {
     if (!state.currentStorageKey || !paintCanvas) return;
     const key = state.currentStorageKey;
+    const hasPaint = detectHasPaint();
+    const dataUrl = paintCanvas.toDataURL('image/png');
+
+    let saved = false;
+    if (key.startsWith('demo:')) {
+      const demoId = key.slice(5);
+      const prev = demoDraftMeta.get(demoId);
+      saved = hasPaint ? Boolean(markSaved || (prev && prev.saved)) : false;
+      if (hasPaint) {
+        demoDraftMeta.set(demoId, { dataUrl, hasPaint: true, saved });
+      } else {
+        demoDraftMeta.delete(demoId);
+      }
+      updateOverlayDemoPillStars();
+    }
+
     try {
-      const dataUrl = paintCanvas.toDataURL('image/png');
       const db = await openDraftDb();
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put({ dataUrl, updatedAt: Date.now() }, key);
+      tx.objectStore(STORE_NAME).put({ dataUrl, hasPaint, saved, updatedAt: Date.now() }, key);
     } catch (_) {
       // Ignorer stille i privat modus / hvis lagring er blokkert
     }
@@ -1199,10 +1384,10 @@
 
   function scheduleDraftSave() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveDraftNow, 400);
+    saveTimer = setTimeout(() => saveDraftNow(false), 400);
   }
 
-  async function restoreDraft(key) {
+  async function restoreDraft(key, token) {
     try {
       const db = await openDraftDb();
       const record = await new Promise((resolve) => {
@@ -1211,14 +1396,49 @@
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => resolve(null);
       });
-      if (!record || !record.dataUrl || state.currentStorageKey !== key) return;
+      if (!record || !record.dataUrl) return;
+      if (state.currentStorageKey !== key || (token && state.loadToken !== token)) return;
 
       const img = new Image();
       img.onload = () => {
-        if (state.currentStorageKey !== key) return;
+        if (state.currentStorageKey !== key || (token && state.loadToken !== token)) return;
         paintCtx.drawImage(img, 0, 0, W, H);
       };
       img.src = record.dataUrl;
+    } catch (_) {
+      // Ignorer stille
+    }
+  }
+
+  async function loadAllDemoDrafts() {
+    try {
+      const db = await openDraftDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).openCursor();
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (!cursor) return resolve();
+          const key = String(cursor.key || '');
+          if (key.startsWith('demo:')) {
+            const demoId = key.slice(5);
+            const val = cursor.value || {};
+            // Eldre utkast uten hasPaint-felt regnes som påbegynt så lenge dataUrl finnes
+            const hasPaint = typeof val.hasPaint === 'boolean' ? val.hasPaint : Boolean(val.dataUrl);
+            if (hasPaint && val.dataUrl) {
+              demoDraftMeta.set(demoId, {
+                dataUrl: val.dataUrl,
+                hasPaint: true,
+                saved: Boolean(val.saved)
+              });
+            } else {
+              demoDraftMeta.delete(demoId);
+            }
+          }
+          cursor.continue();
+        };
+        req.onerror = () => resolve();
+      });
     } catch (_) {
       // Ignorer stille
     }
@@ -1249,6 +1469,77 @@
     lockBtn.textContent = state.stayInside ? '🔒 Innenfor' : '🔓 Fri';
   }
 
+  function probeDemoImage(demo) {
+    return new Promise((resolve) => {
+      const cached = availabilityCache.get(demo.id);
+      if (cached === 'vector') return resolve({ mode: 'vector', img: null });
+      if (cached === 'missing') return resolve({ mode: 'missing', img: null });
+      if (!demo.src) {
+        const fallbackMode = demo.draw ? 'vector' : 'missing';
+        availabilityCache.set(demo.id, fallbackMode);
+        return resolve({ mode: fallbackMode, img: null });
+      }
+
+      const img = new Image();
+      if (/^https?:\/\//i.test(demo.src)) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = () => {
+        availabilityCache.set(demo.id, 'png');
+        resolve({ mode: 'png', img });
+      };
+      img.onerror = () => {
+        const fallbackMode = demo.draw ? 'vector' : 'missing';
+        availabilityCache.set(demo.id, fallbackMode);
+        resolve({ mode: fallbackMode, img: null });
+      };
+      img.src = demo.src;
+    });
+  }
+
+  function updateOverlayDemoPillStars() {
+    if (!demoPillsEl) return;
+    demoPillsEl.querySelectorAll('.fa-demo-pill').forEach((pill) => {
+      const demo = DEMOS.find((d) => d.id === pill.dataset.demoId);
+      if (!demo) return;
+      const meta = demoDraftMeta.get(demo.id);
+      pill.textContent = meta && meta.hasPaint ? `⭐ ${demo.title}` : demo.title;
+    });
+  }
+
+  function renderOverlayCategoryPills(categoryId) {
+    if (!demoPillsEl) return;
+    demoPillsEl.innerHTML = '';
+    if (catSelectEl) catSelectEl.value = categoryId;
+
+    const list = DEMOS.filter((d) => d.category === categoryId);
+    list.forEach((demo) => {
+      if (availabilityCache.get(demo.id) === 'missing') return;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fa-demo-pill' + (demo.id === state.currentDemoId ? ' is-active' : '');
+      btn.dataset.demoId = demo.id;
+      const meta = demoDraftMeta.get(demo.id);
+      btn.textContent = meta && meta.hasPaint ? `⭐ ${demo.title}` : demo.title;
+      btn.addEventListener('click', () => loadDemo(demo.id));
+
+      // Hvis ikke prøvelastet ennå og mangler fallback, skjul til vi vet at PNG finnes
+      if (!demo.draw && !availabilityCache.has(demo.id)) {
+        btn.style.display = 'none';
+        probeDemoImage(demo).then(({ mode }) => {
+          if (mode === 'png') {
+            btn.style.display = 'inline-flex';
+          } else {
+            btn.remove();
+          }
+        });
+      }
+
+      demoPillsEl.appendChild(btn);
+    });
+  }
+
   function ensureMounted() {
     if (overlay) return;
 
@@ -1267,7 +1558,10 @@
         <div class="fa-topbar-left">
           <button type="button" class="fa-btn" id="fa-close-btn">← <span class="fa-hide-sm">Tilbake</span></button>
           <span id="fa-title-badge" style="font-weight:700;font-size:15px;display:none;"></span>
-          <div class="fa-demo-pills" id="fa-demo-pills"></div>
+          <div class="fa-demo-nav" id="fa-demo-nav">
+            <select id="fa-cat-select" class="fa-cat-select" aria-label="Velg kategori"></select>
+            <div class="fa-demo-pills" id="fa-demo-pills"></div>
+          </div>
         </div>
         <div class="fa-topbar-right">
           <button type="button" class="fa-btn fa-btn-upsell" id="fa-zoom-reset-btn" style="display:none;">🔍 Full</button>
@@ -1328,6 +1622,8 @@
     strokeCtx = strokeCanvas.getContext('2d');
 
     undoBtn = overlay.querySelector('#fa-undo-btn');
+    demoNavEl = overlay.querySelector('#fa-demo-nav');
+    catSelectEl = overlay.querySelector('#fa-cat-select');
     demoPillsEl = overlay.querySelector('#fa-demo-pills');
     upsellBtn = overlay.querySelector('#fa-upsell-btn');
     titleBadgeEl = overlay.querySelector('#fa-title-badge');
@@ -1338,6 +1634,21 @@
     confettiCanvas = overlay.querySelector('#fa-confetti-canvas');
     confettiCtx = confettiCanvas.getContext('2d');
     celebrateToastEl = overlay.querySelector('#fa-celebrate-toast');
+
+    // Kategorivelger i fullskjerm-toppmenyen
+    CATEGORIES.forEach((cat) => {
+      const opt = document.createElement('option');
+      opt.value = cat.id;
+      opt.textContent = cat.label;
+      catSelectEl.appendChild(opt);
+    });
+    catSelectEl.addEventListener('change', () => {
+      const catId = catSelectEl.value;
+      state.currentCategory = catId;
+      const firstInCat = DEMOS.find((d) => d.category === catId && availabilityCache.get(d.id) !== 'missing')
+        || DEMOS.find((d) => d.category === catId);
+      if (firstInCat) loadDemo(firstInCat.id);
+    });
 
     fillModeWrap.querySelectorAll('[data-fill-mode]').forEach((btn) => {
       btn.addEventListener('click', () => setFillMode(btn.dataset.fillMode));
@@ -1354,17 +1665,6 @@
     zoomResetBtn = overlay.querySelector('#fa-zoom-reset-btn');
     zoomResetBtn.addEventListener('click', resetZoom);
     stageEl.addEventListener('wheel', onWheelZoom, { passive: false });
-
-    // Demo-knapper øverst
-    DEMOS.forEach((demo) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'fa-demo-pill';
-      btn.dataset.demoId = demo.id;
-      btn.textContent = demo.title;
-      btn.addEventListener('click', () => loadDemo(demo.id));
-      demoPillsEl.appendChild(btn);
-    });
 
     // Penselstørrelser
     BRUSH_SIZES.forEach((sz, idx) => {
@@ -1636,7 +1936,6 @@
     ctx.save();
     for (let i = 0; i < baseDots; i++) {
       const angle = Math.random() * Math.PI * 2;
-      // Tettere mot midten, mykere og luftigere mot kanten
       const dist = radius * Math.pow(Math.random(), 0.72);
       const px = cx + Math.cos(angle) * dist;
       const py = cy + Math.sin(angle) * dist;
@@ -1821,7 +2120,7 @@
 
       for (let i = 0; i < pieces.length; i++) {
         const p = pieces[i];
-        p.vy += 0.16; // tyngdekraft
+        p.vy += 0.16;
         p.vx *= 0.99;
         p.x += p.vx + Math.sin(p.tilt) * 0.9;
         p.y += p.vy;
@@ -1923,13 +2222,12 @@
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { paintCanvas.setPointerCapture(e.pointerId); } catch (_) {}
 
-    // Andre finger landet -> avbryt eventuell påbegynt strek og gå rett i zoom
     if (activePointers.size === 2) {
       stopSpray();
       state.regionLocked = false;
       if (state.drawing) {
         state.drawing = false;
-        undo(); // Fjern liten prikk fra finger 1 før finger 2 traff
+        undo();
       }
       tapStart = null;
       blockUntilAllUp = true;
@@ -1942,13 +2240,11 @@
     const { x, y } = getCanvasCoords(e);
     if (x < 0 || x >= W || y < 0 || y >= H) return;
 
-    // For bøttefyll venter vi til fingeren løftes (unngår uhell-fyll ved zoom)
     if (state.tool === 'fill') {
       tapStart = { id: e.pointerId, clientX: e.clientX, clientY: e.clientY, x, y, moved: false };
       return;
     }
 
-    // Aktiver felt-lås ("🔒 Innenfor") for Pensel, Spray og Regnbue
     if (state.tool !== 'eraser' && state.stayInside) {
       const ok = buildRegionMask(x, y);
       if (!ok) return;
@@ -1987,7 +2283,6 @@
     e.preventDefault();
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // To-finger zoom & panorering
     if (pinch.active && activePointers.size === 2) {
       const pts = Array.from(activePointers.values());
       const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
@@ -2067,7 +2362,6 @@
     stopSpray();
     state.regionLocked = false;
 
-    // Utfør bøttefyll hvis det var et rent enkelttrykk
     if (tapStart && tapStart.id === e.pointerId) {
       const tap = tapStart;
       tapStart = null;
@@ -2108,7 +2402,6 @@
       return;
     }
 
-    // 1. Utvid (dilate) horisontalt + vertikalt for å bygge bro over små AI-glipper
     const dTemp = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) {
       const row = y * W;
@@ -2131,7 +2424,6 @@
       }
     }
 
-    // 2. Trekk tilbake (erode) slik at rette linjer og hjørner beholder skarpheten
     const eTemp = new Uint8Array(W * H);
     for (let y = 0; y < H; y++) {
       const row = y * W;
@@ -2154,7 +2446,7 @@
       const y1 = Math.min(H - 1, y + closeRadius);
       for (let x = 0; x < W; x++) {
         if (raw[row + x]) {
-          out[row + x] = 1; // Bevar alltid alle ekte strekpiksler
+          out[row + x] = 1;
           continue;
         }
         if (!eTemp[row + x]) continue;
@@ -2176,7 +2468,6 @@
     const [fr, fg, fb] = hexToRgb(hexColor);
     const startPos = startY * W + startX;
 
-    // Ikke fyll hvis man trykker rett på en strek/barriere
     if (barrierMask[startPos]) return;
 
     const startOffset = startPos * 4;
@@ -2210,7 +2501,6 @@
       pData[off + 3] = 255;
     }
 
-    // Bløder fargen inn under de svarte strekene så tette-masken ikke etterlater hvit kant
     function bleedBarrier(cx, cy) {
       const y0 = Math.max(0, cy - bleedR);
       const y1 = Math.min(H - 1, cy + bleedR);
@@ -2281,33 +2571,139 @@
   }
 
   // =========================================================================
-  // 5. LASTING AV MOTIV (DEMO ELLER GEMINI-BILDE)
+  // 5. LASTING AV MOTIV (KATEGORI-PNG, FALLBACK-TEGNING ELLER GEMINI-BILDE)
   // =========================================================================
 
+  function renderImageToLineCanvas(img) {
+    lineCtx.fillStyle = '#ffffff';
+    lineCtx.fillRect(0, 0, W, H);
+
+    // 1. Auto-crop: finn og klipp bort unødvendig hvit marg
+    const iw = img.width;
+    const ih = img.height;
+    const tmp = document.createElement('canvas');
+    tmp.width = iw;
+    tmp.height = ih;
+    const tCtx = tmp.getContext('2d', { willReadFrequently: true });
+    tCtx.fillStyle = '#ffffff';
+    tCtx.fillRect(0, 0, iw, ih);
+    tCtx.drawImage(img, 0, 0);
+
+    let sx = 0, sy = 0, sw = iw, sh = ih;
+
+    try {
+      const data = tCtx.getImageData(0, 0, iw, ih).data;
+      let minX = iw, minY = ih, maxX = -1, maxY = -1;
+
+      for (let y = 0; y < ih; y++) {
+        const row = y * iw * 4;
+        for (let x = 0; x < iw; x++) {
+          const off = row + x * 4;
+          const lum = data[off] * 0.299 + data[off + 1] * 0.587 + data[off + 2] * 0.114;
+          if (lum < 225) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+
+      if (maxX - minX > 20 && maxY - minY > 20) {
+        sx = minX;
+        sy = minY;
+        sw = maxX - minX + 1;
+        sh = maxY - minY + 1;
+      }
+    } catch (_) {
+      // Fallback til hele bildet ved CORS-restriksjon
+    }
+
+    // 2. Skaler motivet pent opp med liten luftmarg
+    const padX = 24;
+    const padTop = 24;
+    const padBottom = 38;
+    const maxW = W - padX * 2;
+    const maxH = H - padTop - padBottom;
+    const scale = Math.min(maxW / sw, maxH / sh);
+    const dw = sw * scale;
+    const dh = sh * scale;
+    const dx = (W - dw) / 2;
+    const dy = padTop + (maxH - dh) / 2;
+
+    lineCtx.drawImage(tmp, sx, sy, sw, sh, dx, dy, dw, dh);
+
+    // 3. Rens nesten-hvite piksler til ren hvit for sylskarp multiply
+    try {
+      const imgData = lineCtx.getImageData(0, 0, W, H);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
+        if (lum > 235) {
+          d[i] = d[i + 1] = d[i + 2] = 255;
+        }
+      }
+      lineCtx.putImageData(imgData, 0, 0);
+    } catch (_) {}
+  }
+
   function loadDemo(demoId) {
+    // Lagre forrige motiv umiddelbart før vi bytter
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      saveDraftNow(false);
+    }
+
     const demo = DEMOS.find((d) => d.id === demoId) || DEMOS[0];
+    const token = ++state.loadToken;
     state.isDemo = true;
     state.currentDemoId = demo.id;
+    state.currentCategory = demo.category;
 
-    demoPillsEl.style.display = 'flex';
+    demoNavEl.style.display = 'flex';
     titleBadgeEl.style.display = 'none';
     upsellBtn.style.display = 'inline-flex';
 
-    demoPillsEl.querySelectorAll('.fa-demo-pill').forEach((p) => {
-      p.classList.toggle('is-active', p.dataset.demoId === demo.id);
-    });
-
-    demo.draw(lineCtx);
-    setFillMode('sharp');
+    renderOverlayCategoryPills(demo.category);
     resetPaintLayer();
     resetZoom();
+    lineCtx.fillStyle = '#ffffff';
+    lineCtx.fillRect(0, 0, W, H);
+
     state.currentStorageKey = 'demo:' + demo.id;
-    restoreDraft(state.currentStorageKey);
+
+    probeDemoImage(demo).then(({ mode, img }) => {
+      if (state.loadToken !== token) return;
+
+      if (mode === 'png' && img) {
+        renderImageToLineCanvas(img);
+        setFillMode('seal');
+        restoreDraft(state.currentStorageKey, token);
+      } else if (demo.draw) {
+        demo.draw(lineCtx);
+        setFillMode('sharp');
+        restoreDraft(state.currentStorageKey, token);
+      } else {
+        // Fallback til første tilgjengelige motiv i kategorien hvis PNG mangler
+        const fallback = DEMOS.find((d) => d.category === demo.category && d.draw) || DEMOS[0];
+        if (fallback && fallback.id !== demo.id) {
+          loadDemo(fallback.id);
+        }
+      }
+    });
   }
 
   function loadCustomImage(imageSrc, title) {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      saveDraftNow(false);
+    }
+
+    const token = ++state.loadToken;
     state.isDemo = false;
-    demoPillsEl.style.display = 'none';
+    demoNavEl.style.display = 'none';
     titleBadgeEl.textContent = title || 'Ditt fargeark';
     titleBadgeEl.style.display = 'inline';
     upsellBtn.style.display = 'none';
@@ -2322,83 +2718,11 @@
       img.crossOrigin = 'anonymous';
     }
     img.onload = () => {
-      lineCtx.fillStyle = '#ffffff';
-      lineCtx.fillRect(0, 0, W, H);
-
-      // 1. Tegn på midlertidig canvas for å finne og klippe bort tom hvit marg
-      const iw = img.width;
-      const ih = img.height;
-      const tmp = document.createElement('canvas');
-      tmp.width = iw;
-      tmp.height = ih;
-      const tCtx = tmp.getContext('2d', { willReadFrequently: true });
-      tCtx.fillStyle = '#ffffff';
-      tCtx.fillRect(0, 0, iw, ih);
-      tCtx.drawImage(img, 0, 0);
-
-      let sx = 0, sy = 0, sw = iw, sh = ih;
-
-      try {
-        const data = tCtx.getImageData(0, 0, iw, ih).data;
-        let minX = iw, minY = ih, maxX = -1, maxY = -1;
-
-        for (let y = 0; y < ih; y++) {
-          const row = y * iw * 4;
-          for (let x = 0; x < iw; x++) {
-            const off = row + x * 4;
-            const lum = data[off] * 0.299 + data[off + 1] * 0.587 + data[off + 2] * 0.114;
-            if (lum < 225) {
-              if (x < minX) minX = x;
-              if (x > maxX) maxX = x;
-              if (y < minY) minY = y;
-              if (y > maxY) maxY = y;
-            }
-          }
-        }
-
-        // Bruk beskjæringen hvis vi fant et ekte motiv
-        if (maxX - minX > 20 && maxY - minY > 20) {
-          sx = minX;
-          sy = minY;
-          sw = maxX - minX + 1;
-          sh = maxY - minY + 1;
-        }
-      } catch (_) {
-        // Fallback til hele bildet hvis CORS blokkerer piksel-lesing
-      }
-
-      // 2. Skaler det beskårne motivet opp så det fyller arket pent
-      const padX = 24;
-      const padTop = 24;
-      const padBottom = 38; // Litt plass nederst til "Laget på fargeark.no"
-      const maxW = W - padX * 2;
-      const maxH = H - padTop - padBottom;
-      const scale = Math.min(maxW / sw, maxH / sh);
-      const dw = sw * scale;
-      const dh = sh * scale;
-      const dx = (W - dw) / 2;
-      const dy = padTop + (maxH - dh) / 2;
-
-      lineCtx.drawImage(tmp, sx, sy, sw, sh, dx, dy, dw, dh);
-
-      // 3. Rens nesten-hvite bakgrunnspiksler til ren hvit for sylskarp multiply
-      try {
-        const imgData = lineCtx.getImageData(0, 0, W, H);
-        const d = imgData.data;
-        for (let i = 0; i < d.length; i += 4) {
-          const lum = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-          if (lum > 235) {
-            d[i] = d[i + 1] = d[i + 2] = 255;
-          }
-        }
-        lineCtx.putImageData(imgData, 0, 0);
-      } catch (_) {
-        // Ignorer ved CORS-feil
-      }
-
+      if (state.loadToken !== token) return;
+      renderImageToLineCanvas(img);
       setFillMode('seal');
       state.currentStorageKey = hashImageKey(imageSrc);
-      restoreDraft(state.currentStorageKey);
+      restoreDraft(state.currentStorageKey, token);
     };
     img.src = imageSrc;
   }
@@ -2420,7 +2744,6 @@
     ctx.textBaseline = 'middle';
     ctx.fillText(label, width - marginX, cy);
 
-    // Liten svart-hvitt blyantlogo til venstre for teksten
     const textW = ctx.measureText(label).width;
     const iconSize = Math.round(fontSize * 0.95);
     const iconX = width - marginX - textW - iconSize * 0.85;
@@ -2463,17 +2786,14 @@
     out.height = H;
     const oCtx = out.getContext('2d');
 
-    // 1. Fargelaget nederst
     oCtx.fillStyle = '#ffffff';
     oCtx.fillRect(0, 0, W, H);
     oCtx.drawImage(paintCanvas, 0, 0);
 
-    // 2. Streklaget multiplisert øverst
     oCtx.globalCompositeOperation = 'multiply';
     oCtx.drawImage(lineCanvas, 0, 0);
     oCtx.globalCompositeOperation = 'source-over';
 
-    // 3. Diskret svart-hvitt logo + signatur i bunnmargen
     drawSignature(oCtx, W, H);
 
     return out.toDataURL('image/png');
@@ -2487,6 +2807,9 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
+
+    // Marker som lagret i IndexedDB (gir ⭐ Lagret i galleriet) + fyr av konfetti
+    saveDraftNow(true);
     launchConfetti();
   }
 
@@ -2511,7 +2834,7 @@
   }
 
   // =========================================================================
-  // 7. OFFENTLIG API, UPSELL & AUTOMATISK DEMO-VELGER
+  // 7. OFFENTLIG API, UPSELL & KATEGORI-GALLERI MED ⭐ STJERNER
   // =========================================================================
 
   function openOverlay() {
@@ -2533,16 +2856,18 @@
     stopConfetti();
     state.regionLocked = false;
 
-    // Lagre umiddelbart hvis det ligger en ventende endring
     if (saveTimer) {
       clearTimeout(saveTimer);
       saveTimer = null;
-      saveDraftNow();
     }
+    saveDraftNow(false);
 
     state.isOpen = false;
     overlay.classList.remove('is-open');
     document.body.style.overflow = '';
+
+    // Oppdater stjerner og fargelagte forhåndsvisninger i galleriet umiddelbart
+    refreshDemoPicker();
 
     if (fromPopState) {
       state.hasHistoryEntry = false;
@@ -2569,39 +2894,147 @@
     }
   }
 
+  function buildDemoCard(demo) {
+    const meta = demoDraftMeta.get(demo.id);
+    const isStarred = Boolean(meta && meta.hasPaint);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'fa-demo-card' + (isStarred ? ' is-starred' : '');
+    card.dataset.demoId = demo.id;
+
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'fa-demo-thumb-wrap';
+
+    // Vis barnets egne farger direkte på kortet hvis motivet er påbegynt!
+    if (isStarred && meta.dataUrl) {
+      const paintPreview = document.createElement('img');
+      paintPreview.className = 'fa-demo-paint-preview';
+      paintPreview.src = meta.dataUrl;
+      paintPreview.alt = '';
+      thumbWrap.appendChild(paintPreview);
+
+      const starBadge = document.createElement('span');
+      starBadge.className = 'fa-demo-star-badge';
+      starBadge.textContent = meta.saved ? '⭐ Lagret' : '⭐';
+      starBadge.title = meta.saved ? 'Fargelagt og lagret!' : 'Påbegynt fargelegging';
+      thumbWrap.appendChild(starBadge);
+    }
+
+    const title = document.createElement('div');
+    title.className = 'fa-demo-card-title';
+    title.textContent = demo.title;
+
+    const badge = document.createElement('div');
+    badge.className = 'fa-demo-card-badge';
+    badge.textContent = isStarred ? '✨ Fortsett' : '🎨 Fargelegg gratis';
+
+    card.appendChild(thumbWrap);
+    card.appendChild(title);
+    card.appendChild(badge);
+    card.addEventListener('click', () => window.Fargelegger.openDemo(demo.id));
+
+    // Skjul rene PNG-kort til vi har bekreftet at filen ligger i /demos/
+    if (!demo.draw && availabilityCache.get(demo.id) !== 'png') {
+      card.style.display = 'none';
+    }
+
+    probeDemoImage(demo).then(({ mode }) => {
+      if (mode === 'png') {
+        const imgEl = document.createElement('img');
+        imgEl.className = 'fa-demo-thumb';
+        imgEl.src = demo.src;
+        imgEl.alt = demo.title;
+        imgEl.loading = 'lazy';
+        thumbWrap.appendChild(imgEl);
+        card.style.display = 'flex';
+      } else if (demo.draw) {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'fa-demo-thumb';
+        canvas.width = W;
+        canvas.height = H;
+        demo.draw(canvas.getContext('2d'));
+        thumbWrap.appendChild(canvas);
+        card.style.display = 'flex';
+      } else {
+        card.remove();
+      }
+    });
+
+    return card;
+  }
+
+  function renderPickerContent() {
+    if (!pickerContainer) return;
+
+    pickerContainer.innerHTML = '';
+    pickerContainer.classList.remove('fa-demo-grid');
+    pickerContainer.classList.add('fa-picker-root');
+
+    const header = document.createElement('div');
+    header.className = 'fa-picker-header';
+
+    // Kategorifaner
+    const catBar = document.createElement('div');
+    catBar.className = 'fa-cat-bar';
+    catBar.setAttribute('role', 'tablist');
+    catBar.setAttribute('aria-label', 'Velg kategori');
+
+    CATEGORIES.forEach((cat) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.role = 'tab';
+      btn.className = 'fa-cat-btn' + (cat.id === state.currentCategory ? ' is-active' : '');
+      btn.setAttribute('aria-selected', cat.id === state.currentCategory ? 'true' : 'false');
+      btn.textContent = cat.label;
+      btn.addEventListener('click', () => {
+        state.currentCategory = cat.id;
+        renderPickerContent();
+      });
+      catBar.appendChild(btn);
+    });
+    header.appendChild(catBar);
+
+    // Motiverende stjerneteller hvis barnet har fargelagt minst ett ark
+    const starredCount = demoDraftMeta.size;
+    if (starredCount > 0) {
+      const starSummary = document.createElement('div');
+      starSummary.className = 'fa-star-summary';
+      starSummary.textContent = starredCount === 1
+        ? '⭐ 1 fargeark påbegynt – fortsett når du vil!'
+        : `⭐ ${starredCount} fargeark påbegynt – så flink du er!`;
+      header.appendChild(starSummary);
+    }
+
+    pickerContainer.appendChild(header);
+
+    // 2x2-grid for valgt kategori
+    const grid = document.createElement('div');
+    grid.className = 'fa-demo-grid';
+
+    const demosInCat = DEMOS.filter((d) => d.category === state.currentCategory);
+    demosInCat.forEach((demo) => {
+      if (availabilityCache.get(demo.id) === 'missing') return;
+      grid.appendChild(buildDemoCard(demo));
+    });
+
+    pickerContainer.appendChild(grid);
+  }
+
+  function refreshDemoPicker() {
+    if (!pickerContainer) return;
+    renderPickerContent();
+  }
+
   function renderDemoPicker(container) {
     ensureMounted();
     const el = typeof container === 'string' ? document.querySelector(container) : container;
     if (!el) return;
+    pickerContainer = el;
 
-    el.innerHTML = '';
-    el.classList.add('fa-demo-grid');
-
-    DEMOS.forEach((demo) => {
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = 'fa-demo-card';
-
-      const thumb = document.createElement('canvas');
-      thumb.className = 'fa-demo-thumb';
-      thumb.width = W;
-      thumb.height = H;
-      const tCtx = thumb.getContext('2d');
-      demo.draw(tCtx);
-
-      const title = document.createElement('div');
-      title.className = 'fa-demo-card-title';
-      title.textContent = demo.title;
-
-      const badge = document.createElement('div');
-      badge.className = 'fa-demo-card-badge';
-      badge.textContent = '🎨 Fargelegg gratis';
-
-      card.appendChild(thumb);
-      card.appendChild(title);
-      card.appendChild(badge);
-      card.addEventListener('click', () => window.Fargelegger.openDemo(demo.id));
-      el.appendChild(card);
+    renderPickerContent();
+    loadAllDemoDrafts().then(() => {
+      renderPickerContent();
     });
   }
 
