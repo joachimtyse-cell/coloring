@@ -942,6 +942,32 @@
       padding-left: 10px;
       border-left: 1px solid #e2e8f0;
     }
+    .fa-fill-mode {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+    }
+    .fa-fill-mode-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .fa-fill-mode-btn.is-active {
+      background: #ffffff;
+      color: #ea580c;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
     .fa-size-btn {
       width: 34px;
       height: 34px;
@@ -1047,7 +1073,7 @@
 
   let overlay, paintCanvas, lineCanvas, paintCtx, lineCtx;
   let barrierMask = new Uint8Array(W * H);
-  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn;
+  let undoBtn, demoPillsEl, upsellBtn, titleBadgeEl, sizesWrap, stageEl, paperEl, zoomResetBtn; fillModeWrap;
   let saveTimer = null;
   let state = {
     isOpen: false,
@@ -1056,6 +1082,7 @@
     currentStorageKey: null,
     hasHistoryEntry: false,
     tool: 'fill', // 'fill' | 'brush' | 'eraser'
+    fillMode: 'sharp',
     color: PALETTE[0].hex,
     brushPx: BRUSH_SIZES[1].px,
     drawing: false,
@@ -1186,6 +1213,11 @@
           <button type="button" class="fa-tool-btn" data-tool="brush">🖌️ Pensel</button>
           <button type="button" class="fa-tool-btn" data-tool="eraser">🧽 Viskelær</button>
           <div class="fa-sizes" id="fa-sizes" style="display:none;"></div>
+          <div class="fa-fill-mode" id="fa-fill-mode" role="group" aria-label="Fyll-presisjon">
+          <button type="button" class="fa-fill-mode-btn is-active" data-fill-mode="sharp" title="Høy presisjon – best for ferdige ark og rene strektegninger">🎯 Skarp</button>
+          <button type="button" class="fa-fill-mode-btn" data-fill-mode="seal" title="Tetter små åpninger – best for foto-ark og genererte bilder">🛡️ Tett</button>
+        </div>
+
         </div>
         <div class="fa-palette" id="fa-palette"></div>
       </div>
@@ -1203,6 +1235,10 @@
     upsellBtn = overlay.querySelector('#fa-upsell-btn');
     titleBadgeEl = overlay.querySelector('#fa-title-badge');
     sizesWrap = overlay.querySelector('#fa-sizes');
+    fillModeWrap = overlay.querySelector('#fa-fill-mode');
+    fillModeWrap.querySelectorAll('[data-fill-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => setFillMode(btn.dataset.fillMode));
+    });
     stageEl = overlay.querySelector('.fa-stage');
     paperEl = overlay.querySelector('.fa-paper');
     zoomResetBtn = overlay.querySelector('#fa-zoom-reset-btn');
@@ -1284,6 +1320,28 @@
   }
 
   function setTool(tool) {
+    // ... eksisterende kode i setTool (state.tool, aktiv knapp, sizesWrap osv.) beholdes her ...
+
+    if (fillModeWrap) {
+      fillModeWrap.style.display = tool === 'fill' ? 'inline-flex' : 'none';
+    }
+  }
+
+  function setFillMode(mode) {
+    state.fillMode = mode === 'seal' ? 'seal' : 'sharp';
+    if (fillModeWrap) {
+      fillModeWrap.querySelectorAll('[data-fill-mode]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.fillMode === state.fillMode);
+      });
+    }
+    if (lineCtx) {
+      if (state.fillMode === 'seal') {
+        buildBarrierMask(2, 215);
+      } else {
+        buildBarrierMask(0, 185);
+      }
+    }
+  }
     state.tool = tool;
     overlay.querySelectorAll('.fa-tool-btn').forEach((b) => {
       b.classList.toggle('is-active', b.dataset.tool === tool);
@@ -1520,7 +1578,7 @@
   // 4. USYNLIG TETTE-MASKE & HURTIG BØTTEFYLL
   // =========================================================================
 
-  function buildBarrierMask(dilateRadius = 0, threshold = 175) {
+   function buildBarrierMask(closeRadius = 0, threshold = 185) {
     const lineImg = lineCtx.getImageData(0, 0, W, H);
     const lData = lineImg.data;
     const raw = new Uint8Array(W * H);
@@ -1531,10 +1589,71 @@
       if (lum < threshold) raw[i] = 1;
     }
 
-    if (dilateRadius <= 0) {
+    if (closeRadius <= 0) {
       barrierMask = raw;
       return;
     }
+
+    // 1. Utvid (dilate) horisontalt + vertikalt for å bygge bro over små AI-glipper
+    const dTemp = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (!raw[row + x]) continue;
+        const x0 = Math.max(0, x - closeRadius);
+        const x1 = Math.min(W - 1, x + closeRadius);
+        for (let nx = x0; nx <= x1; nx++) dTemp[row + nx] = 1;
+      }
+    }
+
+    const dilated = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (!dTemp[row + x]) continue;
+        const y0 = Math.max(0, y - closeRadius);
+        const y1 = Math.min(H - 1, y + closeRadius);
+        for (let ny = y0; ny <= y1; ny++) dilated[ny * W + x] = 1;
+      }
+    }
+
+    // 2. Trekk tilbake (erode) slik at rette linjer og hjørner beholder skarpheten
+    const eTemp = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      for (let x = 0; x < W; x++) {
+        if (!dilated[row + x]) continue;
+        let allSet = 1;
+        const x0 = Math.max(0, x - closeRadius);
+        const x1 = Math.min(W - 1, x + closeRadius);
+        for (let nx = x0; nx <= x1; nx++) {
+          if (!dilated[row + nx]) { allSet = 0; break; }
+        }
+        eTemp[row + x] = allSet;
+      }
+    }
+
+    const out = new Uint8Array(W * H);
+    for (let y = 0; y < H; y++) {
+      const row = y * W;
+      const y0 = Math.max(0, y - closeRadius);
+      const y1 = Math.min(H - 1, y + closeRadius);
+      for (let x = 0; x < W; x++) {
+        if (raw[row + x]) {
+          out[row + x] = 1; // Bevar alltid alle ekte strekpiksler
+          continue;
+        }
+        if (!eTemp[row + x]) continue;
+        let allSet = 1;
+        for (let ny = y0; ny <= y1; ny++) {
+          if (!eTemp[ny * W + x]) { allSet = 0; break; }
+        }
+        if (allSet) out[row + x] = 1;
+      }
+    }
+
+    barrierMask = out;
+  }
 
     // Separabel 2-pass utvidelse (horisontal + vertikal) som tetter små AI-glipper
     const temp = new Uint8Array(W * H);
@@ -1583,7 +1702,7 @@
 
     const tol = 32;
     const visited = new Uint8Array(W * H);
-    const bleedR = state.isDemo ? 1 : 2;
+    const bleedR = state.fillMode === 'seal' ? 2 : 1;
 
     function matches(pos) {
       if (visited[pos] || barrierMask[pos]) return false;
@@ -1691,7 +1810,7 @@
     });
 
     demo.draw(lineCtx);
-    buildBarrierMask(0, 175);
+    setFillMode('sharp');
     resetPaintLayer();
     resetZoom();
     state.currentStorageKey = 'demo:' + demo.id;
@@ -1788,7 +1907,7 @@
         // Ignorer ved CORS-feil
       }
 
-      buildBarrierMask(2, 220);
+      setFillMode('seal');
       state.currentStorageKey = hashImageKey(imageSrc);
       restoreDraft(state.currentStorageKey);
     };
