@@ -1498,7 +1498,7 @@
       if (state.themeMode === 'system') applyTheme('system', false);
     });
 
-    function renderIdeasForDifficulty() {
+      function renderIdeasForDifficulty() {
       const pack = DIFFICULTY_IDEAS[state.difficulty] || DIFFICULTY_IDEAS.medium;
       els.ideasHeading.textContent = pack.heading;
       els.ideaChipsContainer.innerHTML = '';
@@ -1518,42 +1518,6 @@
       });
     }
 
-
-      els.ideaChipsContainer.innerHTML = '';
-      profile.ideas.forEach(idea => {
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'themed-chip px-3 py-1.5 rounded-full border text-xs font-semibold transition-all active:scale-95';
-        chip.textContent = `${idea.emoji} ${idea.text}`;
-        chip.addEventListener('click', () => {
-          els.textPrompt.value = idea.text;
-          state.profilePrompts[state.profile] = idea.text;
-          saveProfilePrompts(state.profilePrompts);
-          updateCharCounters();
-          els.textPrompt.focus();
-        });
-        els.ideaChipsContainer.appendChild(chip);
-      });
-
-      state.difficulty = profile.defaultDifficulty;
-      state.style = profile.defaultStyle;
-      if (optionUpdaters.difficulty) optionUpdaters.difficulty();
-      if (optionUpdaters.style) optionUpdaters.style();
-
-      updateTabStyles();
-
-      if (saveToStorage) {
-        safeStorageSet(STORAGE_KEY_PROFILE, profile.id);
-      }
-
-      if (notify) {
-        showFloatingToast(`Tema aktivert: ${profile.icon} ${profile.label}`, 'success');
-      }
-    }
-
-    els.profileBtns.forEach(btn => {
-      btn.addEventListener('click', () => applyProfile(btn.dataset.profile, true, true));
-    });
 
     // --- Fane-bytte (Bilde / Tekst / Gratis) ---
     function updateTabStyles() {
