@@ -1800,6 +1800,56 @@
   // 6. EKSPORT MED DISKRET "fargeark.no"-SIGNATUR & UTSKRIFT
   // =========================================================================
 
+  function drawSignature(ctx, width, height) {
+    const label = 'Laget på fargeark.no';
+    const fontSize = Math.max(15, Math.round(width * 0.02));
+    const marginX = Math.round(width * 0.042);
+    const cy = height - Math.round(fontSize * 1.15);
+
+    ctx.save();
+    ctx.font = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+    ctx.fillStyle = '#475569';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, width - marginX, cy);
+
+    // Liten svart-hvitt blyantlogo til venstre for teksten
+    const textW = ctx.measureText(label).width;
+    const iconSize = Math.round(fontSize * 0.95);
+    const iconX = width - marginX - textW - iconSize * 0.85;
+
+    ctx.translate(iconX, cy);
+    ctx.rotate(-Math.PI / 4);
+    const w = iconSize * 0.38;
+    const h = iconSize * 0.92;
+    ctx.strokeStyle = '#475569';
+    ctx.fillStyle = '#475569';
+    ctx.lineWidth = Math.max(1.4, iconSize * 0.1);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    ctx.strokeRect(-w / 2, -h / 2, w, h * 0.68);
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, -h / 2 + h * 0.18);
+    ctx.lineTo(w / 2, -h / 2 + h * 0.18);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-w / 2, h * 0.18);
+    ctx.lineTo(0, h * 0.5);
+    ctx.lineTo(w / 2, h * 0.18);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.25, h * 0.34);
+    ctx.lineTo(0, h * 0.5);
+    ctx.lineTo(w * 0.25, h * 0.34);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function renderCompositeDataUrl() {
     const out = document.createElement('canvas');
     out.width = W;
@@ -1816,17 +1866,12 @@
     oCtx.drawImage(lineCanvas, 0, 0);
     oCtx.globalCompositeOperation = 'source-over';
 
-    // 3. Diskret signatur i bunnmargen
-    oCtx.save();
-    oCtx.font = '600 17px system-ui, -apple-system, sans-serif';
-    oCtx.fillStyle = '#94a3b8';
-    oCtx.textAlign = 'right';
-    oCtx.textBaseline = 'middle';
-    oCtx.fillText('Lagd på fargeark.no', W - 36, H - 20);
-    oCtx.restore();
+    // 3. Diskret svart-hvitt logo + signatur i bunnmargen
+    drawSignature(oCtx, W, H);
 
     return out.toDataURL('image/png');
   }
+
 
   function saveImage() {
     const url = renderCompositeDataUrl();
