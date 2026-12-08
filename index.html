@@ -263,19 +263,19 @@
       }
     }
 
-    /* Papir-ark med ekte proporsjoner */
+    /* Papir-ark som matcher høyden på PC og holder ekte proporsjoner på mobil */
     .paper-sheet {
       background-color: var(--paper-bg);
       color: #1E293B;
       box-shadow: 0 14px 38px -8px rgba(15, 23, 42, 0.18), 0 0 0 1px rgba(15, 23, 42, 0.06);
-      transition: aspect-ratio 0.25s ease, max-width 0.25s ease;
+      transition: aspect-ratio 0.25s ease;
     }
 
     /* Interaktiv Før / Etter dra-slider */
     .ba-slider {
       position: relative;
       width: 100%;
-      max-width: 360px;
+      max-width: 380px;
       aspect-ratio: 3 / 4;
       border-radius: 22px;
       overflow: hidden;
@@ -436,7 +436,7 @@
 
   <!-- TOPPMENY -->
   <header class="no-print sticky top-0 z-30 backdrop-blur-md themed-header border-b transition-colors duration-300">
-    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
       <!-- Logo & Tittel -->
       <a href="/" id="brand-home-link" class="flex items-center gap-3 min-w-0 group cursor-pointer" title="Til toppen av fargeark.no">
         <div id="brand-icon-wrap" class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl themed-btn-primary text-white flex items-center justify-center shrink-0 text-xl transition-all group-hover:scale-105">
@@ -486,7 +486,7 @@
   </header>
 
   <!-- HOVEDINNHOLD -->
-  <main class="max-w-5xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-6">
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 flex flex-col gap-6">
 
     <!-- MELDINGSBANNER -->
     <div id="toast-container" class="hidden rounded-2xl p-4 border shadow-sm transition-all" role="alert">
@@ -504,7 +504,7 @@
     </div>
 
     <!-- KOMPAKT HERO + TRYGGHETSLINJE -->
-    <section class="text-center space-y-3 pt-1">
+    <section class="text-center space-y-2.5 pt-1">
       <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight themed-text-main leading-tight">
         Fargelegg gratis rett på skjermen – eller lag dine egne A4-ark
       </h1>
@@ -516,9 +516,9 @@
       </div>
     </section>
 
-    <!-- HOVEDFANER ØVERST (stabil bredde på tvers av Gratis / Fra idé / Fra bilde) -->
+    <!-- HOVEDFANER I FULL BREDDE (flukter 100 % med toppmeny og arbeidsflate) -->
     <section id="creator-workspace" class="space-y-5 scroll-mt-24">
-      <div class="max-w-2xl mx-auto w-full grid grid-cols-3 p-1.5 themed-tab-track rounded-2xl border gap-1.5 shadow-sm" role="tablist" aria-label="Velg modus">
+      <div class="w-full grid grid-cols-3 p-1.5 themed-tab-track rounded-2xl border gap-1.5 shadow-sm" role="tablist" aria-label="Velg modus">
         <button
           id="tab-gratis"
           type="button"
@@ -555,8 +555,8 @@
         </button>
       </div>
 
-      <!-- ARBEIDSFLATEN (fullbredde på Gratis, 2 kolonner med sticky A4 på Lag fra idé / bilde) -->
-      <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:items-start">
+      <!-- ARBEIDSFLATEN (fullbredde på Gratis, 50/50 med matchende høyde på Lag fra idé / bilde) -->
+      <div id="workspace-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:items-stretch">
 
         <!-- HOVEDPANEL / VENSTRE KOLONNE -->
         <section id="controls-column" class="lg:col-span-12 themed-card rounded-3xl p-5 sm:p-6 border space-y-5 transition-all duration-300">
@@ -587,8 +587,8 @@
 
           <!-- FANE 2: FRA TEKST / IDÉ -->
           <div id="panel-text" class="hidden space-y-4">
-            <div>
-              <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
                 <label for="text-prompt" class="block text-xs font-bold uppercase tracking-wider themed-text-muted">
                   Hva vil du fargelegge i dag?
                 </label>
@@ -603,22 +603,28 @@
                 placeholder="Skriv inn hva som helst – f.eks. «en kattunge som spiller fotball» eller «prinsesseslott på en sky»..."
                 class="w-full px-4 py-3 rounded-2xl border themed-input outline-none text-sm transition-all resize-none"
               ></textarea>
-            </div>
-
-            <!-- Diskret merknad om originale motiver -->
-            <div class="flex items-start gap-2 px-3.5 py-2.5 rounded-2xl border themed-input text-[11px] themed-text-muted leading-relaxed">
-              <span class="shrink-0 mt-0.5">✨</span>
-              <span>
-                Vi lager originale fargeleggingsark ut fra ideen din. Kjente figurer og konsepter gjøres automatisk om til trygge, originale versjoner inspirert av det du skriver.
-              </span>
-            </div>
-
-            <!-- Dynamiske hurtigforslag per aldersgruppe -->
-            <div>
-              <p id="ideas-heading" class="text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
-                Hurtigforslag
+              <p class="text-[11px] themed-text-muted leading-snug px-1">
+                ✨ Kjente figurer og merkevarer gjøres automatisk om til trygge, originale versjoner inspirert av ideen din.
               </p>
-              <div class="flex flex-wrap gap-2" id="idea-chips"></div>
+            </div>
+
+            <!-- 2x2 hurtigforslag + Tilfeldig idé -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <p id="ideas-heading" class="text-xs font-bold uppercase tracking-wider themed-text-muted">
+                  Hurtigforslag
+                </p>
+                <button
+                  id="random-idea-btn"
+                  type="button"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full themed-chip border text-[11px] font-bold transition-all active:scale-95 whitespace-nowrap"
+                  title="Fyll inn en tilfeldig idé for valgt aldersnivå"
+                >
+                  <span>🎲</span>
+                  <span>Tilfeldig idé</span>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="idea-chips"></div>
             </div>
           </div>
 
@@ -707,22 +713,22 @@
             <hr class="border-current opacity-10" />
 
             <!-- INNSTILLINGER FOR ARKET -->
-            <div class="space-y-4">
+            <div class="space-y-3.5">
               <!-- Vanskelighetsgrad -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
                   Vanskelighetsgrad
                 </label>
                 <div class="grid grid-cols-3 gap-2" id="difficulty-group">
-                  <button type="button" data-value="simple" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                  <button type="button" data-value="simple" class="opt-btn py-2 px-2 rounded-2xl border text-center transition-all">
                     <div class="text-xs font-bold">Enkel</div>
                     <div class="text-[11px] opacity-75">3–5 år</div>
                   </button>
-                  <button type="button" data-value="medium" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                  <button type="button" data-value="medium" class="opt-btn py-2 px-2 rounded-2xl border text-center transition-all">
                     <div class="text-xs font-bold">Middels</div>
                     <div class="text-[11px] opacity-75">6–9 år</div>
                   </button>
-                  <button type="button" data-value="detailed" class="opt-btn py-2.5 px-2 rounded-2xl border text-center transition-all">
+                  <button type="button" data-value="detailed" class="opt-btn py-2 px-2 rounded-2xl border text-center transition-all">
                     <div class="text-xs font-bold">Detaljert</div>
                     <div class="text-[11px] opacity-75">10+ / Voksen</div>
                   </button>
@@ -731,7 +737,7 @@
 
               <!-- Stil -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
                   Tegnestil
                 </label>
                 <div class="grid grid-cols-3 gap-2" id="style-group">
@@ -749,7 +755,7 @@
 
               <!-- Format -->
               <div>
-                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-2">
+                <label class="block text-xs font-bold uppercase tracking-wider themed-text-muted mb-1.5">
                   Format / Retning
                 </label>
                 <div class="grid grid-cols-3 gap-2" id="format-group">
@@ -799,9 +805,18 @@
                   <label for="credit-code-input" class="text-[11px] font-bold uppercase tracking-wider themed-text-muted">
                     Kredittkode for egne ark
                   </label>
-                  <a href="#pakker" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline whitespace-nowrap">
-                    Ingen kode? Se pakker fra 29 kr ↓
-                  </a>
+                  <div class="flex items-center gap-3">
+                    <a href="#pakker" class="text-[11px] font-bold text-orange-600 dark:text-orange-400 hover:underline whitespace-nowrap">
+                      Ingen kode? Se pakker fra 29 kr ↓
+                    </a>
+                    <button
+                      id="cancel-code-edit-btn"
+                      type="button"
+                      class="hidden text-[11px] font-bold themed-text-muted hover:opacity-80 underline"
+                    >
+                      Lukk
+                    </button>
+                  </div>
                 </div>
                 <div class="flex items-center gap-2">
                   <input
@@ -838,11 +853,11 @@
           </div>
         </section>
 
-        <!-- HØYRE KOLONNE: Papir-forhåndsvisning & Resultat (skjules når Gratis-fanen er aktiv) -->
-        <section id="preview-column" class="hidden lg:col-span-7 lg:sticky lg:top-24 flex flex-col items-center space-y-4">
+        <!-- HØYRE KOLONNE: Papir-forhåndsvisning & Resultat (matcher høyden på PC, skjules på Gratis) -->
+        <section id="preview-column" class="hidden lg:col-span-6 flex flex-col space-y-4">
           <div
             id="paper-frame"
-            class="w-full max-w-[480px] aspect-[3/4] paper-sheet rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden"
+            class="w-full aspect-[3/4] lg:aspect-auto lg:flex-1 paper-sheet rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center relative overflow-hidden"
           >
             <!-- Tom tilstand -->
             <div id="state-empty" class="text-center max-w-xs mx-auto space-y-4 py-6 flex flex-col items-center justify-center">
@@ -877,13 +892,13 @@
                 id="result-image"
                 src=""
                 alt="Generert fargeleggingsark"
-                class="w-full h-full rounded-xl object-contain border border-slate-100"
+                class="max-h-[640px] w-auto max-w-full rounded-xl object-contain border border-slate-100"
               />
             </div>
           </div>
 
           <!-- Diskré visning av generert motivbeskrivelse -->
-          <div id="rewrite-info-wrap" class="hidden w-full max-w-[480px]">
+          <div id="rewrite-info-wrap" class="hidden w-full">
             <details class="themed-card rounded-2xl border px-4 py-2.5 text-xs">
               <summary class="cursor-pointer font-semibold themed-text-muted select-none flex items-center gap-1.5">
                 <span>✨ Vis motivbeskrivelsen som ble tegnet</span>
@@ -893,7 +908,7 @@
           </div>
 
           <!-- Handlingsknapper for resultat -->
-          <div id="result-actions" class="hidden w-full max-w-[480px] grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div id="result-actions" class="hidden w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
             <button
               id="color-screen-btn"
               type="button"
@@ -1211,39 +1226,45 @@
       60: { name: 'Storpakke', sheets: 60, price: '99 kr' }
     };
 
-    // --- Hurtigforslag koblet direkte til valgt vanskelighetsgrad ---
+    // --- Hurtigforslag (4 vises i 2x2-rutenett, alle 8 brukes av "🎲 Tilfeldig idé") ---
     const DIFFICULTY_IDEAS = {
       simple: {
         heading: 'Enkle ideer (3–5 år)',
         ideas: [
           { emoji: '🌈', text: 'Søt enhjørning på en regnbue' },
           { emoji: '🐶', text: 'Liten valp med ballonger' },
-          { emoji: '🦋', text: 'Stor sommerfugl med blomster' },
           { emoji: '🚒', text: 'Brannbil med blid sjåfør' },
+          { emoji: '🦋', text: 'Stor sommerfugl med blomster' },
           { emoji: '👑', text: 'Kattunge med liten krone' },
-          { emoji: '🐻', text: 'Bamse som spiser honning' }
+          { emoji: '🐻', text: 'Bamse som spiser honning' },
+          { emoji: '🚂', text: 'Blidt lite tog med store skyer' },
+          { emoji: '🐧', text: 'Liten pingvin med skjerf på isen' }
         ]
       },
       medium: {
         heading: 'Morsomme ideer (6–9 år)',
         ideas: [
-          { emoji: '⛄', text: 'Vintermotiv med glad snømann' },
           { emoji: '🦖', text: 'Dinosaur på skateboard' },
           { emoji: '⚽', text: 'Fotballspiller som scorer mål' },
-          { emoji: '🐉', text: 'Vennlig drage som flyr over fjell' },
+          { emoji: '🐉', text: 'Vennlig drage over fjell' },
           { emoji: '🚀', text: 'Romskip i verdensrommet' },
-          { emoji: '🏎️', text: 'Racerbil på svingete bane' }
+          { emoji: '⛄', text: 'Vintermotiv med glad snømann' },
+          { emoji: '🏎️', text: 'Racerbil på svingete bane' },
+          { emoji: '🧜‍♀️', text: 'Havfrue som leker med delfiner' },
+          { emoji: '🏰', text: 'Ridder foran et eventyrslott' }
         ]
       },
       detailed: {
         heading: 'Detaljerte ideer (10+ / Voksen)',
         ideas: [
-          { emoji: '🎤', text: 'Popstjerne på konsertscene med lyskastere' },
+          { emoji: '🌸', text: 'Japansk hage med kirsebærtrær' },
+          { emoji: '🦉', text: 'Ugle i magisk skog med mønstre' },
+          { emoji: '🎤', text: 'Popstjerne på konsertscene' },
           { emoji: '🧋', text: 'Kawaii boba-te og koselig kafébord' },
-          { emoji: '🌸', text: 'Detaljert japansk hage med kirsebærtrær' },
           { emoji: '🕶️', text: 'Stilig street-fashion karakter i storby' },
-          { emoji: '🦉', text: 'Detaljert ugle i magisk skog med mønstre' },
-          { emoji: '🐼', text: 'Panda med hodetelefoner og kassetter' }
+          { emoji: '🐼', text: 'Panda med hodetelefoner og kassetter' },
+          { emoji: '⛵', text: 'Seilskute gjennom stormfulle bølger' },
+          { emoji: '🏔️', text: 'Koselig trehytte ved fjellvann i solnedgang' }
         ]
       }
     };
@@ -1305,6 +1326,7 @@
       creditCardSection: document.getElementById('credit-card-section'),
       creditCompactBar: document.getElementById('credit-compact-bar'),
       creditEditorBox: document.getElementById('credit-editor-box'),
+      cancelCodeEditBtn: document.getElementById('cancel-code-edit-btn'),
       inlineCreditDot: document.getElementById('inline-credit-dot'),
       creditCodeInput: document.getElementById('credit-code-input'),
       checkCodeBtn: document.getElementById('check-code-btn'),
@@ -1324,6 +1346,7 @@
       generatorControls: document.getElementById('generator-controls'),
       ideasHeading: document.getElementById('ideas-heading'),
       ideaChipsContainer: document.getElementById('idea-chips'),
+      randomIdeaBtn: document.getElementById('random-idea-btn'),
       dropZone: document.getElementById('drop-zone'),
       fileInput: document.getElementById('file-input'),
       uploadPlaceholder: document.getElementById('upload-placeholder'),
@@ -1449,6 +1472,7 @@
         els.creditStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
         els.creditCompactBar.classList.add('hidden');
         els.creditEditorBox.classList.remove('hidden');
+        els.cancelCodeEditBtn.classList.add('hidden');
         return;
       }
 
@@ -1466,13 +1490,23 @@
       if (state.editingCode) {
         els.creditCompactBar.classList.add('hidden');
         els.creditEditorBox.classList.remove('hidden');
+        els.cancelCodeEditBtn.classList.remove('hidden');
       } else {
         els.creditCompactBar.classList.remove('hidden');
         els.creditEditorBox.classList.add('hidden');
+        els.cancelCodeEditBtn.classList.add('hidden');
       }
     }
 
-    function openCreditEditorAndFocus() {
+    function openCreditEditorAndFocus(allowToggleClose = false) {
+      const hasVerifiedCode = state.credits !== null && Boolean(state.creditCode);
+      if (allowToggleClose && hasVerifiedCode && state.editingCode && state.activeTab !== 'gratis') {
+        state.editingCode = false;
+        els.creditCodeInput.value = state.creditCode;
+        updateCreditUI();
+        return;
+      }
+
       if (state.activeTab === 'gratis') {
         switchTab(state.lastGenerateTab || 'text');
       }
@@ -1488,12 +1522,17 @@
       }, 260);
     }
 
-    els.headerCreditBtn.addEventListener('click', openCreditEditorAndFocus);
+    els.headerCreditBtn.addEventListener('click', () => openCreditEditorAndFocus(true));
     els.changeCodeBtn.addEventListener('click', () => {
       state.editingCode = true;
       updateCreditUI();
       els.creditCodeInput.focus();
       els.creditCodeInput.select();
+    });
+    els.cancelCodeEditBtn.addEventListener('click', () => {
+      state.editingCode = false;
+      els.creditCodeInput.value = state.creditCode;
+      updateCreditUI();
     });
 
     // Smart kodeformatering (TYSE5099 -> TYSE-5099 -> ARK-TYSE-5099)
@@ -1693,17 +1732,18 @@
       if (state.themeMode === 'system') applyTheme('system', false);
     });
 
-    // --- Dynamiske hurtigforslag ---
+    // --- Dynamiske hurtigforslag (2x2 + Tilfeldig idé) ---
     function renderIdeasForDifficulty() {
       const pack = DIFFICULTY_IDEAS[state.difficulty] || DIFFICULTY_IDEAS.medium;
       els.ideasHeading.textContent = pack.heading;
       els.ideaChipsContainer.innerHTML = '';
 
-      pack.ideas.forEach((idea) => {
+      pack.ideas.slice(0, 4).forEach((idea) => {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'themed-chip px-3 py-1.5 rounded-full border text-xs font-semibold transition-all active:scale-95';
+        chip.className = 'themed-chip px-3 py-2 rounded-xl border text-xs font-semibold text-left truncate transition-all active:scale-95';
         chip.textContent = `${idea.emoji} ${idea.text}`;
+        chip.title = idea.text;
         chip.addEventListener('click', () => {
           els.textPrompt.value = idea.text;
           safeStorageSet(STORAGE_KEY_TEXT_PROMPT, idea.text);
@@ -1714,20 +1754,36 @@
       });
     }
 
-    // --- Dynamisk A4-proporsjon på papir-arket ---
+    function pickRandomIdea() {
+      const pack = DIFFICULTY_IDEAS[state.difficulty] || DIFFICULTY_IDEAS.medium;
+      const current = els.textPrompt.value.trim();
+      const pool = pack.ideas.filter((item) => item.text !== current);
+      const list = pool.length ? pool : pack.ideas;
+      const chosen = list[Math.floor(Math.random() * list.length)];
+      if (!chosen) return;
+
+      els.textPrompt.value = chosen.text;
+      safeStorageSet(STORAGE_KEY_TEXT_PROMPT, chosen.text);
+      updateCharCounters();
+      els.textPrompt.focus();
+    }
+
+    els.randomIdeaBtn.addEventListener('click', pickRandomIdea);
+
+    // --- Dynamisk proporsjon på papir-arket på mobil (på PC fyller det hele kolonne-høyden) ---
     function updatePaperAspect() {
       if (!els.paperFrame) return;
-      els.paperFrame.classList.remove('aspect-[3/4]', 'aspect-[4/3]', 'aspect-square', 'max-w-[480px]', 'max-w-[600px]', 'max-w-[520px]');
+      els.paperFrame.classList.remove('aspect-[3/4]', 'aspect-[4/3]', 'aspect-square');
       if (state.format === '4:3') {
-        els.paperFrame.classList.add('aspect-[4/3]', 'max-w-[600px]');
+        els.paperFrame.classList.add('aspect-[4/3]');
       } else if (state.format === '1:1') {
-        els.paperFrame.classList.add('aspect-square', 'max-w-[520px]');
+        els.paperFrame.classList.add('aspect-square');
       } else {
-        els.paperFrame.classList.add('aspect-[3/4]', 'max-w-[480px]');
+        els.paperFrame.classList.add('aspect-[3/4]');
       }
     }
 
-    // --- Fane-bytte (Gratis = full bredde, Lag fra idé / bilde = 2 kolonner) ---
+    // --- Fane-bytte (Gratis = full bredde, Lag fra idé / bilde = 50/50 2 kolonner) ---
     function updateTabStyles() {
       const isGratis = state.activeTab === 'gratis';
       const isText = state.activeTab === 'text';
@@ -1738,9 +1794,9 @@
       els.panelImage.classList.toggle('hidden', !isImage);
       els.generatorControls.classList.toggle('hidden', isGratis);
 
-      // Bytt sømløst mellom fullbredde (Gratis) og 2 kolonner (Lag fra idé / bilde)
+      // Bytt sømløst mellom fullbredde (Gratis) og jevn 50/50 (Lag fra idé / bilde)
       els.controlsColumn.classList.toggle('lg:col-span-12', isGratis);
-      els.controlsColumn.classList.toggle('lg:col-span-5', !isGratis);
+      els.controlsColumn.classList.toggle('lg:col-span-6', !isGratis);
       els.previewColumn.classList.toggle('hidden', isGratis);
 
       // Tilpass hjelpeteksten i den tomme A4-ruten etter valgt fane
@@ -1857,11 +1913,10 @@
       els.baRange.addEventListener('input', (e) => updatePos(e.target.value));
       updatePos(els.baRange.value);
 
-      // Innebygd interaktiv SVG-placeholder hvis demos/for-etter-foto.jpg eller for-etter-ark.png ikke er lastet opp ennå
       const buildPlaceholderSvg = (isColor) => {
         const sky = isColor ? '#bae6fd' : '#ffffff';
         const sun = isColor ? '#fde047' : '#ffffff';
-        const cloud = isColor ? '#ffffff' : '#ffffff';
+        const cloud = '#ffffff';
         const hill = isColor ? '#86efac' : '#ffffff';
         const coat = isColor ? '#f43f5e' : '#ffffff';
         const hat = isColor ? '#f97316' : '#ffffff';
@@ -2068,7 +2123,7 @@
 
       if (!activeCode) {
         showToast('Skriv inn en kredittkode under for å lage egne ark, eller velg en pakke fra 29 kr lenger nede.', 'info');
-        openCreditEditorAndFocus();
+        openCreditEditorAndFocus(false);
         return;
       }
       if (state.activeTab === 'image' && !state.uploadedBase64) {
